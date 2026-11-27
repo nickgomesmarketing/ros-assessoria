@@ -1,6 +1,8 @@
 name: Publicar na Hostinger
 
 # Cada push na main publica o site em rosassessoria.com.br via FTP.
+# O FTP da Hostinger entra em /public_html da CONTA (que não é servido);
+# a pasta real do site é /domains/rosassessoria.com.br/public_html (caminho absoluto).
 on:
   push:
     branches: [main]
@@ -23,7 +25,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
-          server-dir: public_html/
+          server-dir: /domains/rosassessoria.com.br/public_html/
           exclude: |
             **/.git*
             **/.git*/**
