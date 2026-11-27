@@ -1,0 +1,827 @@
+<title>ROS Assessoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: faixa verde-escura de marca no topo de cada página, conteúdo em grade de 12 colunas, cartões só onde há ação */
+:root{
+  --bg:#F4F7F2; --surface:#FFFFFF; --surface-2:#E9F0E4; --line:#D3DECD;
+  --fg:#0E2318; --muted:#4D6356;
+  --brand:#063D22; --brand-2:#0B5531; --leaf:#77BB33; --leaf-ink:#3F7A12;
+  --on-brand:#F1F7EC; --on-brand-muted:#B7CDB9;
+  --ok:#2F7D32; --warn:#8A6A00; --bad:#B4500A;
+  --ok-bg:#E3F1E1; --warn-bg:#F4EDC6; --bad-bg:#FBE6CF;
+  --shadow:0 10px 30px -18px rgba(6,61,34,.45);
+  --f-display:"Montserrat",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:14px; --btn-bg:#063D22; --btn-fg:#F1F7EC;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#08140D; --surface:#0F2017; --surface-2:#14291D; --line:#21392B;
+  --fg:#E5EFE6; --muted:#9DB4A3;
+  --brand:#052E1A; --brand-2:#0A4127; --leaf:#8FD14A; --leaf-ink:#A6DE6A;
+  --on-brand:#F1F7EC; --on-brand-muted:#A9C2AC;
+  --ok:#7FCB7F; --warn:#E3C55A; --bad:#F0A35E;
+  --ok-bg:#16301E; --warn-bg:#2F2A10; --bad-bg:#3A2512;
+  --shadow:0 10px 30px -18px rgba(0,0,0,.8); --btn-bg:#8FD14A; --btn-fg:#0B2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08140D; --surface:#0F2017; --surface-2:#14291D; --line:#21392B;
+  --fg:#E5EFE6; --muted:#9DB4A3;
+  --brand:#052E1A; --brand-2:#0A4127; --leaf:#8FD14A; --leaf-ink:#A6DE6A;
+  --on-brand:#F1F7EC; --on-brand-muted:#A9C2AC;
+  --ok:#7FCB7F; --warn:#E3C55A; --bad:#F0A35E;
+  --ok-bg:#16301E; --warn-bg:#2F2A10; --bad-bg:#3A2512;
+  --shadow:0 10px 30px -18px rgba(0,0,0,.8); --btn-bg:#8FD14A; --btn-fg:#0B2414; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--brand)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--leaf-ink)}
+.on-brand .eyebrow{color:var(--leaf)}
+.lead{font-size:1.125rem;color:var(--muted);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font:700 15px/1 var(--f-display);text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-leaf{background:var(--leaf);color:#0B2414}
+.btn-ghost{border-color:currentColor;background:transparent}
+.btn-brand{background:var(--btn-bg);color:var(--btn-fg)}
+.btn-sm{padding:9px 14px;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* barra superior com redes */
+.topbar{background:var(--brand);color:var(--on-brand-muted);font-size:13px}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:7px;flex-wrap:wrap}
+.topbar a{text-decoration:none;color:var(--on-brand)}
+.socials{display:flex;gap:8px;align-items:center}
+.soc{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.08);color:var(--on-brand);text-decoration:none}
+.soc:hover{background:var(--leaf);color:#0B2414}
+.soc svg{width:16px;height:16px}
+
+/* cabeçalho */
+header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;align-items:center;gap:20px;padding-block:10px}
+.logo{display:flex;color:var(--brand);text-decoration:none}
+:root[data-theme="dark"] .logo{color:var(--fg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{color:var(--fg)}}
+.logo svg{height:50px;width:auto}
+nav.main{display:flex;gap:4px;margin-left:auto}
+nav.main a{padding:9px 12px;border-radius:999px;text-decoration:none;font:600 14px/1 var(--f-display);color:var(--muted)}
+nav.main a:hover{color:var(--fg);background:var(--surface-2)}
+nav.main a[aria-current="page"]{color:var(--brand);background:var(--surface-2)}
+:root[data-theme="dark"] nav.main a[aria-current="page"]{color:var(--leaf)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.main a[aria-current="page"]{color:var(--leaf)}}
+.menu-btn{display:none;margin-left:auto;background:var(--surface-2);border:0;border-radius:10px;padding:9px 12px;font-weight:600}
+@media (max-width:980px){
+  nav.main{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;background:var(--surface);border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) 16px}
+  nav.main.open{display:flex}
+  .menu-btn{display:block}
+  .hdr-cta{display:none}
+}
+
+.proto-note{background:var(--surface-2);color:var(--muted);font-size:12.5px;text-align:center;padding:6px 16px}
+
+/* faixa de herói por página */
+.band{background:var(--brand);color:var(--on-brand);position:relative;overflow:hidden}
+.band .wrap{position:relative;z-index:1;padding-block:56px}
+.band .lead{color:var(--on-brand-muted)}
+.band::after{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;border-radius:50%;border:56px solid rgba(119,187,51,.10)}
+.band h1{font-size:clamp(2rem,4.6vw,3.4rem);font-weight:800;max-width:18ch}
+.band h1 em{font-style:normal;color:var(--leaf)}
+
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.pillars{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:30px;font:700 13px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+.pillars span{display:flex;align-items:center;gap:8px}
+.pillars i{width:8px;height:8px;border-radius:50%;background:var(--leaf);display:block}
+
+.hero-media{position:relative;min-width:0}
+.hero-media img{display:block;width:100%;max-width:100%;aspect-ratio:1/1;max-height:540px;object-fit:cover;object-position:30% center;border-radius:22px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
+.hero-media .preview{position:absolute;left:-56px;bottom:0;width:min(340px,88%);padding:18px;gap:9px;font-size:14px}
+@media (max-width:900px){.hero-media{padding-bottom:0}.hero-media img{max-height:380px;aspect-ratio:4/3}.hero-media .preview{position:relative;left:auto;bottom:auto;width:auto;margin:-64px 14px 0}}
+.preview{background:var(--surface);color:var(--fg);border-radius:18px;padding:22px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);display:grid;gap:14px;min-width:0}
+.preview .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.preview .row:last-of-type{border:0}
+.preview b{font-family:var(--f-display)}
+
+section.block{padding-block:64px}
+section.block.alt{background:var(--surface)}
+.sec-head{display:grid;gap:10px;margin-bottom:32px}
+.sec-head h2{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800}
+
+/* serviços */
+.svc-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:820px){.svc-groups{grid-template-columns:1fr}}
+.svc-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:grid;gap:16px;align-content:start}
+section.alt .svc-group{background:var(--bg)}
+.svc-group h3{font-size:1.25rem;display:flex;gap:12px;align-items:center}
+.ico{width:40px;height:40px;border-radius:11px;background:var(--brand);color:var(--leaf);display:grid;place-items:center;flex:none}
+.ico svg{width:22px;height:22px}
+.svc-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.svc-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.svc-list li::before{content:"";width:7px;height:7px;margin-top:9px;border-radius:2px;background:var(--leaf);transform:rotate(45deg)}
+.svc-list b{font-weight:600}
+.svc-list small{display:block;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font:600 11.5px/1 var(--f-mono);padding:5px 8px;border-radius:6px;background:var(--surface-2);color:var(--leaf-ink);letter-spacing:.03em}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);padding:22px}
+.stat b{display:block;font:800 2rem/1 var(--f-display);color:var(--brand);font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .stat b{color:var(--leaf)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat b{color:var(--leaf)}}
+.stat span{color:var(--muted);font-size:14px}
+
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr;gap:28px}}
+
+.portrait{aspect-ratio:4/5;max-width:100%;border-radius:20px;background:linear-gradient(160deg,var(--brand-2),var(--brand));position:relative;overflow:hidden;display:grid;place-items:end start;padding:22px;color:var(--on-brand)}
+.portrait .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.portrait::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(0deg,rgba(4,36,20,.92),rgba(4,36,20,0))}
+.portrait .cap{z-index:1}
+.portrait .cap{position:relative;font-size:13px;color:var(--on-brand-muted)}
+.portrait .cap b{display:block;font:800 1.4rem/1.2 var(--f-display);color:var(--on-brand)}
+
+/* trajetória */
+.traj{background:var(--brand);color:var(--on-brand);position:relative;overflow:hidden}
+.traj::before{content:"";position:absolute;left:-160px;bottom:-200px;width:520px;height:520px;border-radius:50%;border:64px solid rgba(119,187,51,.08)}
+.traj .wrap{position:relative;padding-block:72px;display:grid;gap:48px}
+.traj h2{font-size:clamp(1.8rem,3.6vw,2.8rem);font-weight:800;max-width:20ch}
+.traj .eyebrow{color:var(--leaf)}
+.traj-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+.traj-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.traj-stats div{border-left:2px solid var(--leaf);padding-left:14px;display:grid;gap:4px}
+.traj-stats b{font:800 2.4rem/1 var(--f-display);color:var(--leaf);font-variant-numeric:tabular-nums}
+.traj-stats span{font-size:13.5px;color:var(--on-brand-muted);line-height:1.4}
+.timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:linear-gradient(90deg,var(--leaf),rgba(119,187,51,.25))}
+.timeline li{position:relative;display:grid;gap:10px;align-content:start;padding-top:44px}
+.timeline li::before{content:"";position:absolute;top:6px;left:0;width:20px;height:20px;border-radius:50%;background:var(--brand);border:3px solid var(--leaf);box-sizing:border-box}
+.timeline li.now::before{background:var(--leaf);box-shadow:0 0 0 6px rgba(119,187,51,.2)}
+.timeline .yr{font:600 12.5px/1 var(--f-mono);color:var(--leaf);letter-spacing:.06em;text-transform:uppercase}
+.timeline b{font:700 1.08rem/1.25 var(--f-display);color:var(--on-brand)}
+.timeline p{font-size:14.5px;color:var(--on-brand-muted);line-height:1.55}
+@media (max-width:960px){
+  .traj-head{grid-template-columns:1fr}
+  .timeline{grid-template-columns:1fr;gap:28px;padding-left:36px}
+  .timeline::before{left:9px;right:auto;top:6px;bottom:6px;width:2px;height:auto;background:linear-gradient(180deg,var(--leaf),rgba(119,187,51,.25))}
+  .timeline li{padding-top:0}
+  .timeline li::before{left:-36px;top:2px}
+}
+@media (max-width:480px){.traj-stats{grid-template-columns:1fr}}
+
+/* cursos */
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.cats{grid-template-columns:1fr}}
+.cat{display:grid;gap:6px;padding:20px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);text-decoration:none;transition:border-color .15s,transform .15s}
+.cat:hover{border-color:var(--leaf);transform:translateY(-2px)}
+.cat b{font:700 1.05rem/1.2 var(--f-display)}
+.cat span{color:var(--muted);font-size:14px}
+.cat .go{font:600 13px/1 var(--f-display);color:var(--leaf-ink);margin-top:6px}
+.search-courses{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.search-courses input{flex:1 1 240px;min-width:0;padding:13px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+
+/* blog */
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:860px){.posts{grid-template-columns:1fr}}
+.post{display:grid;grid-template-rows:auto 1fr;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface);text-decoration:none}
+.post .thumb{height:170px;background:var(--brand);position:relative;overflow:hidden}
+.post .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.post:hover .thumb img{transform:scale(1.04)}
+.post .thumb .tag{position:absolute;left:12px;top:12px;background:var(--brand);color:var(--leaf)}
+.cover{width:100%;max-width:100%;aspect-ratio:2022/778;object-fit:cover;border-radius:18px;display:block;margin-bottom:24px}
+.post .body{padding:20px;display:grid;gap:8px;align-content:start}
+.post h3{font-size:1.1rem}
+.post p{color:var(--muted);font-size:14.5px}
+.post .meta{font:500 12px/1 var(--f-mono);color:var(--muted)}
+.article{max-width:720px}
+.article p,.article li{font-size:17px;margin-bottom:14px}
+.article h2{font-size:1.5rem;margin:28px 0 12px}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:grid;gap:16px;margin:20px 0}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.calc-result{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+.calc-result b{font:800 2rem/1 var(--f-display);color:var(--leaf-ink);font-variant-numeric:tabular-nums}
+
+/* formulários */
+.field{display:grid;gap:6px;min-width:0}
+.field label,.label{font:600 13px/1.2 var(--f-display);color:var(--fg)}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.field textarea{min-height:110px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid .full{grid-column:1/-1}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.check input{margin-top:4px;accent-color:var(--brand-2)}
+.success{background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:16px;font-weight:600}
+
+/* diagnóstico */
+.diag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+@media (max-width:920px){.diag{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:22px;min-width:0}
+.step{display:grid;gap:12px}
+.step-h{display:flex;gap:10px;align-items:center;font:700 15px/1.2 var(--f-display)}
+.step-h .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--leaf);display:grid;place-items:center;font:600 12px/1 var(--f-mono);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer;user-select:none}
+.chip span .mono{font-size:11px;color:var(--muted)}
+.chip input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.chip input:checked+span .mono{color:var(--leaf)}
+.chip input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:2px}
+.result{position:sticky;top:calc(env(safe-area-inset-top,0px) + 90px)}
+.gauge-row{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.gauge{width:120px;height:120px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--bg);border-radius:12px;padding:12px}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi b{font:800 1.15rem/1.25 var(--f-display)}
+.risk-scale{display:flex;gap:4px;margin-top:6px}
+.risk-scale i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.risk-scale i.on{background:var(--leaf)}
+.risk-scale i.on.hi{background:var(--warn)}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.items li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14.5px}
+.items li small{display:block;color:var(--muted);font-size:12.5px}
+.pill{font:600 11px/1 var(--f-mono);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.pend{background:var(--warn-bg);color:var(--warn)}
+.pill.crit{background:var(--bad-bg);color:var(--bad)}
+.items a{font:600 12.5px/1 var(--f-display);color:var(--leaf-ink);white-space:nowrap}
+.disclaimer{font-size:12.5px;color:var(--muted)}
+.res-h{font:700 13px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+/* contato */
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:start}
+@media (max-width:860px){.contact-grid{grid-template-columns:1fr}}
+.info-list{display:grid;gap:16px}
+.info-list div{display:grid;gap:2px}
+.info-list small{font:600 11.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.copy{background:var(--surface-2);border:0;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;margin-left:6px}
+.social-card{display:grid;gap:10px}
+.social-card a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);text-decoration:none;background:var(--bg)}
+.social-card a:hover{border-color:var(--leaf)}
+.social-card .soc{background:var(--brand);color:var(--leaf)}
+.social-card small{color:var(--muted);display:block;font-size:12.5px}
+
+.cta-band{background:var(--brand-2);color:var(--on-brand);border-radius:22px;padding:36px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.cta-band h2{font-size:clamp(1.4rem,2.6vw,2rem);max-width:24ch}
+.cta-band p{color:var(--on-brand-muted)}
+
+footer{background:var(--brand);color:var(--on-brand-muted);font-size:14px;margin-top:0}
+footer .wrap{padding-block:44px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px}
+@media (max-width:860px){footer .wrap{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){footer .wrap{grid-template-columns:1fr}}
+footer h4{color:var(--on-brand);font-size:14px;margin-bottom:12px}
+footer a{color:var(--on-brand-muted);text-decoration:none;display:block;padding:3px 0}
+footer a:hover{color:var(--leaf)}
+footer .logo{color:var(--on-brand)!important}
+.legal{border-top:1px solid rgba(255,255,255,.1)}
+.legal .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:16px;font-size:12.5px}
+
+/* assistente */
+.bot-fab{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;background:var(--brand);color:var(--on-brand);border:0;border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 14px 30px -10px rgba(0,0,0,.45);cursor:pointer;font:700 14px/1.1 var(--f-display);text-align:left}
+.bot-fab small{display:block;font:500 11.5px/1.2 var(--f-body);color:var(--on-brand-muted)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;flex:none;color:#0B2414}
+.avatar svg{width:24px;height:24px}
+.bot{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:71;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 140px));background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.bot-h{background:var(--brand);color:var(--on-brand);padding:14px 16px;display:flex;gap:12px;align-items:center}
+.bot-h b{font-family:var(--f-display)}
+.bot-h small{display:block;color:var(--on-brand-muted);font-size:12px}
+.bot-h button{margin-left:auto;background:rgba(255,255,255,.1);border:0;color:var(--on-brand);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:18px}
+.msgs{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:14.5px;line-height:1.5}
+.msg.b{background:var(--surface-2);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.u{background:var(--brand);color:var(--on-brand);border-bottom-right-radius:4px;align-self:flex-end}
+.msg a{color:var(--leaf-ink);font-weight:600}
+.msg.u a{color:var(--leaf)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+.quick button:hover{border-color:var(--leaf)}
+.bot-in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.bot-in input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 14px}
+.bot-in button{border:0;background:var(--leaf);color:#0B2414;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer}
+</style>
+
+<div class="proto-note">Protótipo navegável · textos, números e imagens a validar com a ROS antes da publicação</div>
+
+<div class="topbar"><div class="wrap">
+  <span>Rio das Ostras · Macaé · Região dos Lagos &nbsp;·&nbsp; <a href="https://api.whatsapp.com/send?phone=5522996004340" target="_blank" rel="noopener">WhatsApp (22) 99600-4340</a></span>
+  <div class="socials" aria-label="Redes sociais">
+    <a class="soc" href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2.3 9h3.4v12H2.3V9Zm6 0h3.3v1.7h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.4V21h-3.4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H8.3V9Z"/></svg></a>
+    <a class="soc" href="#contato" aria-label="Instagram (a confirmar)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+    <a class="soc" href="#contato" aria-label="Facebook (a confirmar)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></a>
+  </div>
+</div></div>
+
+<header class="site"><div class="wrap">
+  <a class="logo" href="#inicio" aria-label="ROS Assessoria, início">
+    <svg viewBox="0 0 180 92" role="img" aria-hidden="true">
+      <text x="6" y="56" font-family="Montserrat,sans-serif" font-weight="800" font-size="66" fill="currentColor">R</text>
+      <g transform="translate(92 33)">
+        <circle r="24" fill="none" stroke="currentColor" stroke-width="10"/>
+        <path d="M-1-16C12-11 14 5 1 14-10 6-10-8-1-16Z" fill="#77BB33" transform="rotate(38)"/>
+        <path d="M0-9V11" stroke="#063D22" stroke-width="1.8" transform="rotate(38)"/>
+      </g>
+      <text x="126" y="56" font-family="Montserrat,sans-serif" font-weight="800" font-size="66" fill="currentColor">S</text>
+      <rect x="6" y="66" width="34" height="2.2" fill="#77BB33"/>
+      <rect x="140" y="66" width="34" height="2.2" fill="#77BB33"/>
+      <text x="90" y="71" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="13" letter-spacing="3" fill="currentColor">ASSESSORIA</text>
+      <text x="90" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-weight="500" font-size="9.4" fill="currentColor" opacity=".8">Meio Ambiente e Segurança do Trabalho</text>
+    </svg>
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+  <nav class="main" id="mainNav" aria-label="Principal">
+    <a href="#inicio">Início</a>
+    <a href="#quem-sou-eu">Quem sou eu</a>
+    <a href="#servicos">Serviços e cursos</a>
+    <a href="#diagnostico">Diagnóstico NR</a>
+    <a href="#blog">Blog</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <a class="btn btn-brand btn-sm hdr-cta" href="https://rosengenharia.nrsst.com/painel/" target="_blank" rel="noopener">Área do aluno</a>
+</div></header>
+
+<main>
+<!-- ================= INÍCIO ================= -->
+<div data-page="inicio">
+  <div class="band on-brand"><div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Segurança do Trabalho · Meio Ambiente · Treinamentos</p>
+      <h1 style="margin-top:14px">Sua empresa mais segura, sustentável e <em>em conformidade.</em></h1>
+      <p class="lead" style="margin-top:18px">Consultoria em SST e meio ambiente conduzida por quem tem 24 anos de campo em projetos onshore, offshore e construção civil. Documentação, laudos, licenciamento e treinamentos com o mesmo responsável do começo ao fim.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-leaf" href="#diagnostico">Fazer o diagnóstico gratuito</a>
+        <a class="btn btn-ghost" href="https://api.whatsapp.com/send?phone=5522996004340&text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20ROS%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+      <div class="pillars"><span><i></i>Cuidar hoje</span><span><i></i>Proteger sempre</span><span><i></i>Preservar o amanhã</span></div>
+    </div>
+    <div class="hero-media">
+    <img src="img/hero.jpg" alt="Técnico de segurança com capacete analisa documentos diante de uma refinaria iluminada" width="1100" height="1100">
+    </div>
+  </div></div>
+
+  <section class="block"><div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>24 anos</b><span>de experiência em campo</span></div>
+      <div class="stat"><b>~200</b><span>cursos EAD com certificado</span></div>
+      <div class="stat"><b>NR 1 a 35</b><span>formação e reciclagem</span></div>
+      <div class="stat"><b>Offshore</b><span>e onshore, indústria e obras</span></div>
+    </div>
+  </div></section>
+
+  <section class="block alt"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">O que fazemos</p><h2>Do laudo ao licenciamento, num só parceiro</h2><p class="lead">Atendemos empresas que precisam cumprir as NRs e a legislação ambiental sem parar a operação.</p></div>
+    <div class="svc-groups" id="homeSvc"></div>
+    <div style="margin-top:24px"><a class="btn btn-brand" href="#servicos">Ver serviços e cursos</a></div>
+  </div></section>
+
+  <section class="block"><div class="wrap split">
+    <div class="portrait">
+      <img class="ph" src="img/roberto.jpg" alt="Roberto Santos com macacão laranja e capacete verde no convés de uma plataforma offshore" width="900" height="1125">
+      <p class="cap"><b>Roberto Santos</b>Fundador da ROS Assessoria</p>
+    </div>
+    <div style="display:grid;gap:18px">
+      <p class="eyebrow">Quem conduz o seu projeto</p>
+      <h2 style="font-size:clamp(1.6rem,3vw,2.3rem)">Experiência de plataforma, linguagem de quem resolve</h2>
+      <p class="lead">Roberto Santos passou mais de duas décadas em projetos onshore, offshore e de construção civil na região de Macaé, incluindo HSE em campanha de manutenção de plataforma. Hoje leva essa prática para empresas de todos os portes, e também atua como perito judicial e assistente técnico.</p>
+      <div><a class="btn btn-brand" href="#quem-sou-eu">Conhecer a trajetória</a></div>
+    </div>
+  </div></section>
+
+  <section class="block alt"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Cursos EAD</p><h2>Treine a equipe hoje, com certificado válido em todo o país</h2></div>
+    <div class="cats" id="homeCats"></div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Blog</p><h2>Segurança explicada na prática</h2></div>
+    <div class="posts" id="homePosts"></div>
+  </div></section>
+
+  <section class="block" style="padding-top:0"><div class="wrap">
+    <div class="cta-band"><div style="display:grid;gap:8px"><h2>Descubra em 2 minutos o que sua empresa precisa cumprir</h2><p>Grau de risco, CIPA, documentos e treinamentos obrigatórios.</p></div><a class="btn btn-leaf" href="#diagnostico">Começar diagnóstico</a></div>
+  </div></section>
+</div>
+
+<!-- ================= QUEM SOU EU ================= -->
+<div data-page="quem-sou-eu" hidden>
+  <div class="band on-brand"><div class="wrap">
+    <p class="eyebrow">Quem sou eu</p>
+    <h1 style="margin-top:14px">Roberto Santos: 24 anos <em>no campo</em>, do canteiro à plataforma.</h1>
+  </div></div>
+  <section class="block"><div class="wrap split" style="align-items:start">
+    <div class="portrait">
+      <img class="ph" src="img/roberto.jpg" alt="Roberto Santos com macacão laranja e capacete verde no convés de uma plataforma offshore" width="900" height="1125">
+      <p class="cap"><b>Roberto Santos</b>Fundador da ROS Assessoria · Rio das Ostras/RJ</p>
+    </div>
+    <div class="article" style="display:grid;gap:4px">
+      <p>Comecei na segurança do trabalho no início dos anos 2000 e passei a maior parte da carreira em projetos onshore, offshore e de construção civil, a maioria na cadeia de óleo e gás de Macaé.</p>
+      <p>Trabalhei como profissional de HSE em campanhas de manutenção de plataforma, onde a rotina é planejar cada frente de serviço para que todo mundo volte para casa. Na campanha da P-54, nossa equipe passou mais de um ano sem acidente com afastamento.</p>
+      <p>Fundei a ROS Assessoria para levar essa prática às empresas da região, de qualquer porte: com documentação que funciona no dia a dia, treinamento que muda comportamento e cuidado com o meio ambiente.</p>
+      <p>Também atuo como <b>perito judicial e assistente técnico</b> em questões de segurança e saúde do trabalho.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <a class="btn btn-brand" href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener">Ver perfil no LinkedIn</a>
+        <a class="btn btn-ghost" href="#contato">Falar comigo</a>
+      </div>
+    </div>
+  </div></section>
+  <section class="traj"><div class="wrap">
+    <div class="traj-head">
+      <div style="display:grid;gap:12px"><p class="eyebrow">Trajetória</p><h2>24 anos entre canteiros, refinarias e plataformas</h2></div>
+      <div class="traj-stats">
+        <div><b>24</b><span>anos de campo</span></div>
+        <div><b>~10</b><span>empresas da cadeia de óleo e gás</span></div>
+        <div><b>0</b><span>acidentes com afastamento na P-54 desde ago/2024</span></div>
+      </div>
+    </div>
+    <ol class="timeline" id="timeline"></ol>
+  </div></section>
+</div>
+
+<!-- ================= SERVIÇOS E CURSOS ================= -->
+<div data-page="servicos" hidden>
+  <div class="band on-brand"><div class="wrap">
+    <p class="eyebrow">Serviços e cursos</p>
+    <h1 style="margin-top:14px">Consultoria completa em <em>SST e meio ambiente</em></h1>
+    <p class="lead" style="margin-top:16px">Escolha o serviço e peça um orçamento, ou capacite sua equipe na nossa plataforma EAD.</p>
+  </div></div>
+  <section class="block"><div class="wrap">
+    <div class="svc-groups" id="allSvc"></div>
+  </div></section>
+  <section class="block alt"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Plataforma EAD</p><h2>Cursos online com certificado e validação</h2><p class="lead">Videoaulas, materiais, avaliações e certificado automático com logs de acesso que atendem à NR 1. Os cursos abrem na nossa plataforma de ensino.</p></div>
+    <div class="cats" id="allCats"></div>
+    <form class="search-courses" id="courseSearch" role="search">
+      <label class="sr" for="cq" style="position:absolute;left:-9999px">Buscar curso</label>
+      <input id="cq" placeholder="Busque um curso, ex.: NR 10, NR 33, CIPA">
+      <button class="btn btn-brand" type="submit">Buscar na plataforma</button>
+    </form>
+    <p id="courseSearchOut" class="disclaimer" style="margin-top:10px"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <a class="btn btn-ghost btn-sm" href="https://rosengenharia.nrsst.com/validador-certificado/" target="_blank" rel="noopener">Validar certificado</a>
+      <a class="btn btn-ghost btn-sm" href="https://rosengenharia.nrsst.com/painel/" target="_blank" rel="noopener">Área do aluno</a>
+    </div>
+  </div></section>
+  <section class="block"><div class="wrap">
+    <div class="cta-band"><div style="display:grid;gap:8px"><h2>Treinamento para a equipe inteira?</h2><p>Plano Empresa com vouchers em lote, relatórios de conclusão e turmas in company.</p></div><a class="btn btn-leaf" href="#contato" data-svc="Plano Empresa (treinamento de equipes)">Pedir proposta para empresa</a></div>
+  </div></section>
+</div>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<div data-page="diagnostico" hidden>
+  <div class="band on-brand"><div class="wrap">
+    <p class="eyebrow">Ferramenta gratuita</p>
+    <h1 style="margin-top:14px">Diagnóstico de <em>Conformidade NR</em></h1>
+    <p class="lead" style="margin-top:16px">Responda três perguntas e veja grau de risco, CIPA, SESMT, documentos e treinamentos que se aplicam à sua empresa. O resultado atualiza na hora.</p>
+  </div></div>
+  <section class="block"><div class="wrap diag">
+    <form class="panel" id="diagForm" onsubmit="return false">
+      <div class="step">
+        <div class="step-h"><span class="n">1</span>Sua empresa</div>
+        <div class="form-grid">
+          <div class="field"><label for="sector">Setor de atividade</label><select id="sector"></select></div>
+          <div class="field"><label for="emp">Nº de funcionários</label><input id="emp" type="number" min="1" max="10000" value="45" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-h"><span class="n">2</span>Atividades e exposições presentes</div>
+        <div class="chips" id="acts"></div>
+      </div>
+      <div class="step">
+        <div class="step-h"><span class="n">3</span>O que já está em dia</div>
+        <div class="chips" id="has"></div>
+      </div>
+      <p class="disclaimer">Estimativa orientativa com base na NR 4, NR 5 e nas NRs de cada atividade. O enquadramento final depende do CNAE e de visita técnica.</p>
+    </form>
+    <div class="panel result" id="result" aria-live="polite"></div>
+  </div></section>
+</div>
+
+<!-- ================= BLOG ================= -->
+<div data-page="blog" hidden>
+  <div class="band on-brand"><div class="wrap">
+    <p class="eyebrow">Blog</p>
+    <h1 style="margin-top:14px">Segurança e meio ambiente <em>explicados na prática</em></h1>
+  </div></div>
+  <section class="block"><div class="wrap">
+    <div id="blogList"><div class="posts" id="allPosts"></div></div>
+    <article class="article" id="postZql" hidden>
+      <a href="#blog" data-post="" class="btn btn-ghost btn-sm" style="margin-bottom:22px">← Voltar ao blog</a>
+      <img class="cover" src="img/blog-altura.jpg" alt="Trabalhadores com cinto de segurança em estrutura metálica industrial">
+      <p class="eyebrow">NR 35 · Trabalho em altura</p>
+      <h1 style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin:10px 0 18px">Como calcular a Zona de Queda Livre antes de subir</h1>
+      <p>Cinto paraquedista e talabarte não bastam. Se a distância até o chão for menor que o comprimento que o sistema precisa para frear a queda, o trabalhador bate no solo ou em uma estrutura antes de o absorvedor fazer seu trabalho.</p>
+      <p>Por isso, antes de liberar a atividade, calculamos a Zona de Queda Livre (ZQL): a soma do talabarte, da abertura do absorvedor de energia, da distância entre a conexão no cinto e os pés do trabalhador, e de uma margem de segurança.</p>
+      <div class="calc" id="zql">
+        <p class="label">Calculadora de ZQL</p>
+        <div class="calc-grid">
+          <div class="field"><label for="z1">Talabarte (m)</label><input id="z1" type="number" step="0.1" value="1.4"></div>
+          <div class="field"><label for="z2">Absorvedor aberto (m)</label><input id="z2" type="number" step="0.1" value="1.0"></div>
+          <div class="field"><label for="z3">Conexão até os pés (m)</label><input id="z3" type="number" step="0.1" value="1.5"></div>
+          <div class="field"><label for="z4">Margem de segurança (m)</label><input id="z4" type="number" step="0.1" value="1.0"></div>
+        </div>
+        <div class="field" style="max-width:280px"><label for="z5">Altura livre abaixo do ponto de ancoragem (m)</label><input id="z5" type="number" step="0.1" value="4.5"></div>
+        <div class="calc-result"><span>ZQL mínima</span><b id="zqlOut">4,90 m</b><span class="pill" id="zqlPill"></span></div>
+      </div>
+      <h2>O que fazer quando a altura não é suficiente</h2>
+      <p>Se houver estrutura, máquina ou plataforma dentro dessa distância, a atividade precisa ser reavaliada: talabarte mais curto, ponto de ancoragem mais alto, trava-quedas retrátil ou outro método de acesso. Isso faz parte da análise de risco e da permissão de trabalho previstas na NR 35.</p>
+      <p>Na ROS, esse cálculo entra no planejamento de cada frente de serviço em altura, junto com a escolha da ancoragem e a verificação dos equipamentos certificados.</p>
+      <div class="cta-band" style="margin-top:28px"><div style="display:grid;gap:6px"><h2 style="font-size:1.35rem">Sua equipe está treinada em NR 35?</h2><p>Treinamento, procedimento e análise de risco para trabalho em altura.</p></div><a class="btn btn-leaf" href="#contato" data-svc="Treinamentos e capacitações">Pedir orçamento</a></div>
+    </article>
+  </div></section>
+</div>
+
+<!-- ================= CONTATO ================= -->
+<div data-page="contato" hidden>
+  <div class="band on-brand"><div class="wrap">
+    <p class="eyebrow">Contato</p>
+    <h1 style="margin-top:14px">Vamos conversar sobre <em>a sua operação</em></h1>
+    <p class="lead" style="margin-top:16px">Respondemos orçamentos em até 1 dia útil.</p>
+  </div></div>
+  <section class="block"><div class="wrap contact-grid">
+    <form class="panel" id="leadForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="ln">Nome</label><input id="ln" required autocomplete="name"></div>
+        <div class="field"><label for="lc">Empresa</label><input id="lc" autocomplete="organization"></div>
+        <div class="field"><label for="lw">WhatsApp</label><input id="lw" inputmode="tel" placeholder="(22) 9 0000-0000" autocomplete="tel"></div>
+        <div class="field"><label for="le">E-mail</label><input id="le" type="email" autocomplete="email"></div>
+        <div class="field full"><label for="ls">Serviço de interesse</label><select id="ls"></select></div>
+        <div class="field full"><label for="lm">Mensagem</label><textarea id="lm" placeholder="Conte um pouco sobre a empresa, nº de funcionários e o que precisa."></textarea></div>
+        <label class="check full"><input type="checkbox" id="lg">Autorizo a ROS a usar estes dados para responder ao meu contato, conforme a LGPD.</label>
+      </div>
+      <p id="leadErr" class="disclaimer" style="color:var(--bad)" hidden></p>
+      <button class="btn btn-brand" type="submit" style="justify-self:start">Enviar pedido de orçamento</button>
+      <div class="success" id="leadOk" hidden>Recebemos seu pedido. No site final, ele cai no painel de leads e no WhatsApp da ROS.</div>
+    </form>
+    <div style="display:grid;gap:20px">
+      <div class="panel info-list">
+        <div><small>WhatsApp</small><span><span class="mono">(22) 99600-4340</span><button class="copy" data-copy="(22) 99600-4340" type="button">Copiar</button></span></div>
+        <div><small>Endereço</small><span>Rua Alarico Pólito de Menezes, 326<br>Jardim Campomar, Rio das Ostras/RJ · 28890-392</span></div>
+        <div><small>Atendimento</small><span>Segunda a sexta, 8h às 18h <span class="disclaimer">(a confirmar)</span></span></div>
+        <div><small>CNPJ</small><span class="mono">70.042.823/0001-65</span></div>
+      </div>
+      <div class="panel social-card">
+        <p class="label">Redes sociais</p>
+        <a href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2.3 9h3.4v12H2.3V9Zm6 0h3.3v1.7h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.4V21h-3.4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H8.3V9Z"/></svg></span><span><b>LinkedIn</b><small>/in/robertosantostst</small></span></a>
+        <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Instagram</b><small>@rosassessoria · a confirmar</small></span></a>
+        <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></span><span><b>Facebook</b><small>/rosassessoria · a confirmar</small></span></a>
+      </div>
+    </div>
+  </div></section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div style="display:grid;gap:14px;align-content:start">
+      <a class="logo" href="#inicio" aria-label="ROS Assessoria" id="footLogo"></a>
+      <p>Cuidar hoje. Proteger sempre. Preservar o amanhã.</p>
+      <div class="socials" id="footSoc"></div>
+    </div>
+    <div><h4>Site</h4><a href="#inicio">Início</a><a href="#quem-sou-eu">Quem sou eu</a><a href="#servicos">Serviços e cursos</a><a href="#diagnostico">Diagnóstico NR</a><a href="#blog">Blog</a><a href="#contato">Contato</a></div>
+    <div><h4>Plataforma EAD</h4><a href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener">Todos os cursos</a><a href="https://rosengenharia.nrsst.com/painel/" target="_blank" rel="noopener">Área do aluno</a><a href="https://rosengenharia.nrsst.com/validador-certificado/" target="_blank" rel="noopener">Validar certificado</a><a href="https://rosengenharia.nrsst.com/plano-pedagogico/" target="_blank" rel="noopener">Plano pedagógico</a></div>
+    <div><h4>Contato</h4><p>(22) 99600-4340</p><p style="margin-top:6px">Rio das Ostras/RJ</p></div>
+  </div>
+  <div class="legal"><div class="wrap"><span>ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65</span><span>Política de privacidade · LGPD</span></div></div>
+</footer>
+
+<!-- assistente virtual -->
+<button class="bot-fab" id="botFab" aria-expanded="false" aria-controls="bot">
+  <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3C18 5 19 13 12 21 5 13 6 5 12 3Z"/><path d="M12 8v9"/></svg></span>
+  <span>Íris<small>Assistente da ROS</small></span>
+</button>
+<section class="bot" id="bot" hidden aria-label="Conversa com a Íris">
+  <div class="bot-h">
+    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3C18 5 19 13 12 21 5 13 6 5 12 3Z"/><path d="M12 8v9"/></svg></span>
+    <span><b>Íris</b><small>Assistente virtual da ROS · responde na hora</small></span>
+    <button id="botClose" aria-label="Fechar conversa">×</button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <form class="bot-in" id="botIn"><input id="botText" placeholder="Escreva sua dúvida" autocomplete="off" aria-label="Mensagem para a Íris"><button type="submit">Enviar</button></form>
+</section>
+
+<script>
+const PLAT='https://rosengenharia.nrsst.com';
+const WA='https://api.whatsapp.com/send?phone=5522996004340&text=';
+const q=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const courseUrl=t=>PLAT+'/?course_title='+encodeURIComponent(t);
+
+/* ---------- dados ---------- */
+const ICONS={
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>',
+ leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15Z"/><path d="M5 19 13 11"/></svg>',
+ cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
+ scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 21h14M4 7h16"/><path d="m4 7-3 6h6L4 7Zm16 0-3 6h6l-3-6Z"/></svg>'
+};
+const SERVICES=[
+ {id:'sst',icon:'shield',title:'Segurança e Saúde do Trabalho',items:[
+   ['Gestão de SST e Medicina do Trabalho','Assessoria contínua, indicadores, inspeções e eSocial SST'],
+   ['PGR e inventário de riscos','Programa de Gerenciamento de Riscos conforme NR 1, incluindo riscos psicossociais'],
+   ['PCMSO','Programa de Controle Médico de Saúde Ocupacional (NR 7)'],
+   ['LTCAT, LIP e laudos técnicos','Insalubridade, periculosidade e condições ambientais de trabalho'],
+   ['AET e ergonomia','Análise Ergonômica do Trabalho (NR 17)']]},
+ {id:'amb',icon:'leaf',title:'Meio Ambiente',items:[
+   ['Consultoria ambiental','Diagnóstico, gestão de resíduos e programas ambientais'],
+   ['Licenciamento ambiental','Enquadramento, estudos e acompanhamento junto ao órgão ambiental'],
+   ['Regularização de empresas','Alvarás, licenças e adequação para operar dentro da lei']]},
+ {id:'trein',icon:'cap',title:'Treinamentos e capacitações',items:[
+   ['Treinamentos in company','Turmas presenciais com prática na sua unidade'],
+   ['Cursos EAD de NRs','Formação e reciclagem com certificado e validação online'],
+   ['Plano Empresa','Vouchers em lote e acompanhamento de conclusão por funcionário']]},
+ {id:'pericia',icon:'scale',title:'Perícia judicial e assistência técnica',items:[
+   ['Perícia em SST','Insalubridade, periculosidade e análise de acidentes'],
+   ['Assistente técnico','Apoio a empresas e advogados em processos trabalhistas'],
+   ['Pareceres técnicos','Análise documental e de conformidade com as NRs']]}
+];
+const CATS=[
+ ['NR · Formação','Cursos completos para quem vai exercer a função',71],
+ ['NR · Reciclagem','Atualização periódica exigida pelas normas',72],
+ ['RAC · Vale','Requisitos de atividades críticas para fornecedores',73],
+ ['Interativos','Comportamento seguro e riscos psicossociais',32],
+ ['Administração e negócios','Gestão e rotinas administrativas',34],
+ ['Pacote Office','Excel, Word e ferramentas do dia a dia',36]
+];
+const POSTS=[
+ {id:'zql',img:'blog-altura.jpg',alt:'Trabalhadores com cinto de segurança em estrutura metálica industrial',tag:'NR 35',t:'Como calcular a Zona de Queda Livre antes de subir',d:'O cálculo que define se o cinto e o talabarte vão funcionar, com calculadora.',m:'Leitura de 4 min',live:true},
+ {id:'pgr',img:'blog-fabrica.jpg',alt:'Equipe conversa sobre segurança no chão de fábrica',tag:'NR 1',t:'Quem precisa ter PGR, e o que mudou com os riscos psicossociais',d:'O que o Gerenciamento de Riscos Ocupacionais exige da sua empresa hoje.',m:'Em breve'},
+ {id:'esg',img:'blog-esg.jpg',alt:'Dupla de técnicos com EPI caminha entre painéis solares e a fábrica',tag:'ESG',t:'Segurança como estratégia de crescimento',d:'Conformidade, cultura de prevenção e sustentabilidade como vantagem competitiva.',m:'Em breve'}
+];
+const TIMELINE=[
+ ['Anos 2000','Primeiros canteiros','Início na segurança do trabalho em projetos de construção civil e industriais.'],
+ ['2000s a 2020s','Óleo e gás em Macaé','Projetos onshore e offshore em cerca de dez empresas da cadeia de óleo e gás, entre elas a UTC.'],
+ ['2021 a 2025','Formação superior','Graduação pela Universidade Cruzeiro do Sul, somando teoria a duas décadas de prática.'],
+ ['2024 a 2025','Campanha da P-54','HSE na manutenção da plataforma: mais de um ano sem acidente com afastamento.'],
+ ['2026','ROS Assessoria','Perito judicial e assistente técnico, e a experiência de campo a serviço das empresas da região.']
+];
+
+/* ---------- render estáticos ---------- */
+function svcHTML(list,brief){return list.map(s=>`<div class="svc-group"><h3><span class="ico">${ICONS[s.icon]}</span>${esc(s.title)}</h3><ul class="svc-list">${s.items.slice(0,brief?3:9).map(i=>`<li><span><b>${esc(i[0])}</b><small>${esc(i[1])}</small></span></li>`).join('')}</ul>${brief?'':`<a class="btn btn-brand btn-sm" style="justify-self:start" href="#contato" data-svc="${esc(s.title)}">Pedir orçamento</a>`}</div>`).join('')}
+q('#homeSvc').innerHTML=svcHTML(SERVICES,true);
+q('#allSvc').innerHTML=svcHTML(SERVICES,false);
+const catHTML=CATS.map(c=>`<a class="cat" href="${PLAT}/?course_category=${c[2]}" target="_blank" rel="noopener"><b>${esc(c[0])}</b><span>${esc(c[1])}</span><span class="go">Ver cursos na plataforma →</span></a>`).join('');
+q('#homeCats').innerHTML=catHTML;q('#allCats').innerHTML=catHTML;
+const postHTML=POSTS.map(p=>`<a class="post" href="${p.live?'#blog':'#blog'}" data-post="${p.live?p.id:''}"><div class="thumb"><img src="img/${p.img}" alt="${esc(p.alt)}" loading="lazy"><span class="tag">${esc(p.tag)}</span></div><div class="body"><span class="meta">${esc(p.m)}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`).join('');
+q('#homePosts').innerHTML=postHTML;q('#allPosts').innerHTML=postHTML;
+q('#timeline').innerHTML=TIMELINE.map((t,i)=>`<li class="${i===TIMELINE.length-1?'now':''}"><span class="yr">${esc(t[0])}</span><b>${esc(t[1])}</b><p>${esc(t[2])}</p></li>`).join('');
+q('#footLogo').innerHTML=q('header .logo').innerHTML;
+q('#footSoc').innerHTML=q('.topbar .socials').innerHTML;
+const svcOpts=['Ainda não sei, quero uma orientação',...SERVICES.map(s=>s.title),'Plano Empresa (treinamento de equipes)','Diagnóstico NR: quero o relatório completo'];
+q('#ls').innerHTML=svcOpts.map(o=>`<option>${esc(o)}</option>`).join('');
+
+/* ---------- roteamento ---------- */
+let openPost='';
+function route(){
+  const h=(location.hash||'#inicio').slice(1);
+  const page=document.querySelector(`[data-page="${h}"]`)?h:'inicio';
+  document.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==page);
+  document.querySelectorAll('nav.main a').forEach(a=>{if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(page==='blog'){q('#postZql').hidden=openPost!=='zql';q('#blogList').hidden=openPost==='zql';}
+  if(page!=='blog')openPost='';
+  q('#mainNav').classList.remove('open');q('#menuBtn').setAttribute('aria-expanded','false');
+  window.scrollTo({top:0});
+}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-post]');if(p){openPost=p.dataset.post;if(location.hash==='#blog'){e.preventDefault();route()}}
+  const s=e.target.closest('[data-svc]');if(s){const v=s.dataset.svc;const opt=[...q('#ls').options].find(o=>o.text===v);if(opt)q('#ls').value=v;}
+  const c=e.target.closest('[data-copy]');if(c){const t=c.dataset.copy;const done=()=>{c.textContent='Copiado';setTimeout(()=>c.textContent='Copiar',1500)};try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(_){}}
+});
+q('#menuBtn').onclick=()=>{const o=q('#mainNav').classList.toggle('open');q('#menuBtn').setAttribute('aria-expanded',o)};
+
+/* ---------- busca de cursos ---------- */
+q('#courseSearch').addEventListener('submit',e=>{e.preventDefault();const v=q('#cq').value.trim()||'NR';const u=courseUrl(v);q('#courseSearchOut').innerHTML=`Resultados para “${esc(v)}”: <a href="${u}" target="_blank" rel="noopener">abrir na plataforma de cursos →</a>`;});
+
+/* ---------- diagnóstico ---------- */
+const SECTORS=[
+ ['escritorio','Escritório e serviços administrativos',1,false],
+ ['comercio','Comércio e varejo',2,false],
+ ['educacao','Educação',2,false],
+ ['alimentacao','Bares, restaurantes e alimentação',2,false],
+ ['saude','Saúde (clínicas e laboratórios)',3,false],
+ ['logistica','Transporte e logística',3,false],
+ ['industria','Indústria e metalurgia',3,true],
+ ['construcao','Construção civil',3,true],
+ ['oleo','Óleo e gás e apoio offshore',4,true],
+ ['mineracao','Mineração',4,true]
+];
+const ACTS=[
+ ['altura','Trabalho em altura','NR 35'],['eletr','Eletricidade','NR 10'],['confinado','Espaço confinado','NR 33'],
+ ['maquinas','Máquinas e equipamentos','NR 12'],['inflam','Inflamáveis e combustíveis','NR 20'],['caldeira','Caldeiras e vasos de pressão','NR 13'],
+ ['carga','Ponte rolante, talha ou empilhadeira','NR 11'],['agentes','Ruído, calor ou produtos químicos','NR 9/15'],['polui','Resíduos, efluentes ou emissões','Ambiental']
+];
+const HAS=[['pgr','PGR atualizado'],['pcmso','PCMSO'],['ltcat','LTCAT / laudos'],['cipa','CIPA ou representante'],['trein','Treinamentos em dia'],['lic','Licença ambiental']];
+q('#sector').innerHTML=SECTORS.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('');
+q('#sector').value='oleo';
+const chip=(name,id,label,sub,checked)=>`<label class="chip"><input type="checkbox" name="${name}" value="${id}" ${checked?'checked':''}><span>${esc(label)}${sub?` <span class="mono">${esc(sub)}</span>`:''}</span></label>`;
+q('#acts').innerHTML=ACTS.map(a=>chip('act',a[0],a[1],a[2],['altura','inflam','agentes'].includes(a[0]))).join('');
+q('#has').innerHTML=HAS.map(h=>chip('has',h[0],h[1],'',h[0]==='pcmso')).join('');
+
+// NR 5, Quadro I: [limite superior da faixa, [efetivos,suplentes] por grau 1..4]
+const CIPA=[[19,[null,null,null,null]],[29,[null,null,[1,1],[1,1]]],[50,[null,null,[1,1],[2,1]]],[80,[null,[1,1],[2,1],[3,2]]],[100,[[1,1],[1,1],[2,1],[3,2]]],[120,[[1,1],[2,1],[2,1],[4,2]]],[140,[[1,1],[2,1],[3,2],[4,3]]],[300,[[1,1],[3,2],[4,2],[5,3]]],[500,[[2,2],[4,3],[5,4],[6,4]]],[1000,[[4,3],[5,4],[6,4],[8,6]]],[2500,[[5,4],[6,5],[8,6],[10,7]]],[5000,[[6,5],[8,6],[10,8],[12,9]]],[10000,[[8,6],[10,8],[12,8],[15,12]]]];
+function cipa(n,gr){const row=CIPA.find(r=>n<=r[0])||CIPA[CIPA.length-1];return row[1][gr-1]}
+function sesmt(n,gr){const min={1:501,2:501,3:101,4:50}[gr];return n>=min}
+
+function diagnose(){
+  const sec=SECTORS.find(s=>s[0]===q('#sector').value);const gr=sec[2];
+  const n=Math.max(1,Math.min(10000,parseInt(q('#emp').value,10)||1));
+  const acts=new Set([...document.querySelectorAll('input[name=act]:checked')].map(i=>i.value));
+  const has=new Set([...document.querySelectorAll('input[name=has]:checked')].map(i=>i.value));
+  const c=cipa(n,gr);const ses=sesmt(n,gr);
+  const docs=[];
+  docs.push({k:'pgr',t:'PGR: Programa de Gerenciamento de Riscos',s:'NR 1 · inventário de riscos e plano de ação',crit:true});
+  docs.push({k:'pcmso',t:'PCMSO',s:'NR 7 · exames e controle médico',crit:true});
+  if(acts.has('agentes')||acts.has('inflam')||gr>=3)docs.push({k:'ltcat',t:'LTCAT e laudos de insalubridade/periculosidade',s:'NR 15 e NR 16 · base para aposentadoria especial e adicionais'});
+  docs.push({k:'cipa',t:c?`CIPA: ${c[0]} efetivo${c[0]>1?'s':''} e ${c[1]} suplente${c[1]>1?'s':''} por parte`:'Representante nomeado da CIPA',s:c?'NR 5 · eleição, posse e treinamento':'NR 5 · abaixo do mínimo para constituir CIPA, nomear e treinar 1 representante'});
+  const env=sec[3]||acts.has('polui');
+  if(env)docs.push({k:'lic',t:'Licenciamento ambiental',s:'Atividade com potencial poluidor: verificar licença e condicionantes'});
+  const trein=[['NR 1 · Integração de segurança','Integração']];
+  if(c)trein.push(['NR 5 · Treinamento da CIPA','NR 05']);else trein.push(['NR 5 · CIPA nomeado','NR 05']);
+  const tmap={altura:['NR 35 · Trabalho em altura','altura'],eletr:['NR 10 · Eletricidade','NR 10'],confinado:['NR 33 · Espaço confinado','NR 33'],maquinas:['NR 12 · Máquinas e equipamentos','NR 12'],inflam:['NR 20 · Inflamáveis e combustíveis','NR 20'],caldeira:['NR 13 · Caldeiras e vasos de pressão','NR 13'],carga:['NR 11 · Movimentação de cargas','NR 11'],agentes:['NR 6 · Uso de EPI','NR 06']};
+  acts.forEach(a=>tmap[a]&&trein.push(tmap[a]));
+  if(sec[0]==='mineracao')trein.push(['NR 22 · Mineração','NR 22']);
+  const req=docs.length+1;const ok=docs.filter(d=>has.has(d.k)).length+(has.has('trein')?1:0);
+  const pct=Math.round(ok/req*100);const pend=req-ok+(has.has('trein')?0:trein.length-1);
+  const col=pct>=80?'var(--ok)':pct>=50?'var(--warn)':'var(--bad)';
+  const R=48,C=2*Math.PI*R;
+  q('#result').innerHTML=`
+   <span class="res-h">Resultado para ${esc(sec[1].toLowerCase())} · ${n} funcionário${n>1?'s':''}</span>
+   <div class="gauge-row">
+     <svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="Conformidade estimada ${pct}%"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="26" fill="var(--fg)">${pct}%</text><text x="60" y="78" text-anchor="middle" font-family="Inter" font-size="10" fill="var(--muted)">conformidade</text></svg>
+     <div style="display:grid;gap:6px"><b style="font:800 1.2rem/1.25 var(--f-display)">${pct>=80?'Boa base, poucos ajustes':pct>=50?'Atenção a pendências importantes':'Risco alto de autuação'}</b><span class="disclaimer">${pend} pendência${pend===1?'':'s'} entre documentos e treinamentos. Cada item abaixo mostra o que fazer.</span></div>
+   </div>
+   <div class="kpis">
+     <div class="kpi"><small>Grau de risco</small><b>${gr} de 4</b><div class="risk-scale">${[1,2,3,4].map(i=>`<i class="${i<=gr?'on':''} ${gr>=3&&i<=gr?'hi':''}"></i>`).join('')}</div></div>
+     <div class="kpi"><small>CIPA</small><b>${c?`${c[0]}+${c[1]}`:'Nomeado'}</b></div>
+     <div class="kpi"><small>SESMT próprio</small><b>${ses?'Obrigatório':'Não exigido'}</b></div>
+   </div>
+   <div style="display:grid;gap:10px"><span class="res-h">Documentos e programas</span><ul class="items">${docs.map(d=>{const h=has.has(d.k);return `<li><span class="pill ${h?'ok':(d.crit?'crit':'pend')}">${h?'Em dia':(d.crit?'Crítico':'Pendente')}</span><span>${esc(d.t)}<small>${esc(d.s)}</small></span>${h?'<span></span>':`<a href="#contato" data-svc="${d.k==='lic'?'Meio Ambiente':'Segurança e Saúde do Trabalho'}">Resolver</a>`}</li>`}).join('')}</ul></div>
+   <div style="display:grid;gap:10px"><span class="res-h">Treinamentos exigidos</span><ul class="items">${trein.map(t=>`<li><span class="pill ${has.has('trein')?'ok':'pend'}">${has.has('trein')?'Em dia':'Verificar'}</span><span>${esc(t[0])}</span><a href="${courseUrl(t[1])}" target="_blank" rel="noopener">Ver curso</a></li>`).join('')}</ul></div>
+   ${ses?'':'<p class="disclaimer">Sem SESMT próprio obrigatório, a ROS pode atuar como sua assessoria externa de SST.</p>'}
+   <form id="repForm" style="display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px">
+     <b style="font-family:var(--f-display)">Receba o relatório completo em PDF</b>
+     <div class="form-grid"><div class="field"><label for="rn">Nome</label><input id="rn" required></div><div class="field"><label for="re">E-mail ou WhatsApp</label><input id="re" required></div></div>
+     <button class="btn btn-brand" style="justify-self:start">Enviar relatório</button>
+   </form>`;
+  q('#repForm').addEventListener('submit',e=>{e.preventDefault();if(!q('#rn').value.trim()||!q('#re').value.trim()){q('#rn').focus();return}e.target.outerHTML='<div class="success">Pronto! No site final, o relatório em PDF é enviado na hora e a ROS recebe o lead já qualificado.</div>'});
+}
+['change','input'].forEach(ev=>q('#diagForm').addEventListener(ev,diagnose));
+diagnose();
+
+/* ---------- ZQL ---------- */
+function zql(){const v=['#z1','#z2','#z3','#z4'].map(s=>parseFloat(q(s).value)||0);const t=v.reduce((a,b)=>a+b,0);const free=parseFloat(q('#z5').value)||0;q('#zqlOut').textContent=t.toFixed(2).replace('.',',')+' m';const p=q('#zqlPill');if(free>=t){p.className='pill ok';p.textContent=`Altura livre de ${free.toFixed(1).replace('.',',')} m é suficiente`}else{p.className='pill crit';p.textContent=`Faltam ${(t-free).toFixed(2).replace('.',',')} m: reavaliar a atividade`}}
+q('#zql').addEventListener('input',zql);zql();
+
+/* ---------- formulário de contato ---------- */
+q('#leadForm').addEventListener('submit',e=>{e.preventDefault();const err=q('#leadErr');
+  if(!q('#ln').value.trim()){err.textContent='Informe seu nome.';err.hidden=false;q('#ln').focus();return}
+  if(!q('#lw').value.trim()&&!q('#le').value.trim()){err.textContent='Informe um WhatsApp ou e-mail para retornarmos.';err.hidden=false;q('#lw').focus();return}
+  if(!q('#lg').checked){err.textContent='Marque a autorização de uso dos dados para enviar.';err.hidden=false;return}
+  err.hidden=true;q('#leadOk').hidden=false;e.target.querySelector('button[type=submit]').hidden=true;});
+
+/* ---------- assistente Íris ---------- */
+const bot=q('#bot'),msgs=q('#msgs');let started=false;let lead=null;
+function say(html,who='b'){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function quick(opts){const d=document.createElement('div');d.className='quick';opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.onclick=()=>{d.remove();user(o)};d.appendChild(b)});msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+const MAIN=['Quais serviços vocês fazem?','Preciso de um curso de NR','Minha empresa precisa de CIPA?','Quero um orçamento'];
+function toggleBot(open){bot.hidden=!open;q('#botFab').setAttribute('aria-expanded',open);if(open&&!started){started=true;say('Oi! Eu sou a <b>Íris</b>, assistente da ROS Assessoria. Posso explicar nossos serviços, indicar o curso certo ou encaminhar seu orçamento. Como posso ajudar?');quick(MAIN)}if(open)setTimeout(()=>q('#botText').focus(),50)}
+q('#botFab').onclick=()=>toggleBot(bot.hidden);q('#botClose').onclick=()=>toggleBot(false);
+function user(t){say(esc(t),'u');setTimeout(()=>reply(t),350)}
+q('#botIn').addEventListener('submit',e=>{e.preventDefault();const t=q('#botText').value.trim();if(!t)return;q('#botText').value='';user(t)});
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function reply(raw){const t=norm(raw);
+  if(lead){return leadStep(raw)}
+  const nr=t.match(/nr\s*-?\s*0?(\d{1,2})/);
+  if(nr){const k='NR '+(nr[1].length===1&&nr[1]!=='1'?'0'+nr[1]:nr[1]);const term=nr[1]==='35'?'altura':nr[1]==='1'?'Integração':k;say(`Temos formação e reciclagem de <b>${esc('NR '+nr[1])}</b> na nossa plataforma, com certificado e validação online. <a href="${courseUrl(term)}" target="_blank" rel="noopener">Ver cursos de NR ${esc(nr[1])} →</a>`);say('Se for para uma equipe, o Plano Empresa sai mais em conta. Quer que eu monte um orçamento?');return quick(['Quero um orçamento','Outra dúvida'])}
+  if(/curso|treinamento|certificad|reciclag/.test(t)){say('Qual norma ou tema você procura? Por exemplo: NR 10, NR 33, NR 35, CIPA. Você também pode navegar pelas <a href="#servicos">categorias de cursos</a>.');return quick(['NR 10','NR 35','NR 33','NR 5 (CIPA)'])}
+  if(/cipa|nr\s*5/.test(t)){say('Depende do grau de risco do seu setor e do número de funcionários. Abaixo do mínimo, a empresa nomeia 1 representante treinado. O jeito mais rápido de saber é o <a href="#diagnostico">Diagnóstico NR</a>: leva 2 minutos e já mostra o dimensionamento.');return quick(['Abrir diagnóstico','Quero um orçamento'])}
+  if(/diagnost/.test(t)){location.hash='#diagnostico';say('Abri o Diagnóstico NR para você. É só preencher setor, funcionários e atividades.');return}
+  if(/servic|fazem|faz o que|consultor/.test(t)){say('Atuamos em quatro frentes:<br>• <b>Segurança do Trabalho</b>: PGR, PCMSO, LTCAT, laudos, AET e gestão de SST<br>• <b>Meio Ambiente</b>: consultoria, licenciamento e regularização<br>• <b>Treinamentos</b>: in company e cursos EAD<br>• <b>Perícia judicial</b> e assistência técnica');return quick(['O que é PGR?','Licenciamento ambiental','Quero um orçamento'])}
+  if(/pgr|gerenciamento de riscos/.test(t)){say('O <b>PGR</b> é o Programa de Gerenciamento de Riscos da NR 1: inventário dos riscos de cada função e o plano de ação para controlá-los. Quase toda empresa com empregados precisa ter. Nós elaboramos, implantamos e mantemos atualizado.');return quick(['Quero um orçamento','Outra dúvida'])}
+  if(/licen|ambient|residu|efluente/.test(t)){say('Fazemos o enquadramento da atividade, os estudos exigidos e o acompanhamento até a emissão da licença, além da gestão de condicionantes depois. Me conta o ramo da empresa que eu já encaminho para o Roberto.');return quick(['Quero um orçamento'])}
+  if(/peric|judicial|processo|advogad/.test(t)){say('O Roberto atua como <b>perito judicial e assistente técnico</b> em insalubridade, periculosidade e acidentes de trabalho. Quer que eu encaminhe seu caso?');return quick(['Quero um orçamento'])}
+  if(/orcament|preco|valor|contrat|proposta/.test(t)){lead={step:0,data:{}};return leadStep()}
+  if(/abrir diagnost/.test(t)){location.hash='#diagnostico';return}
+  if(/outra|duvida|oi|ola|bom dia|boa tarde/.test(t)){say('Claro! Sobre o que você quer saber?');return quick(MAIN)}
+  say('Ainda não sei responder isso com segurança, então prefiro passar para a equipe técnica. Quer falar direto com a ROS?');quick(['Quero um orçamento','Quais serviços vocês fazem?'])}
+const STEPS=[['nome','Ótimo, vou preparar seu pedido. Qual é o seu nome?'],['empresa','E o nome da empresa?'],['func','Quantos funcionários, mais ou menos?'],['servico','O que você precisa? (ex.: PGR, treinamento de NR 35, licença ambiental)']];
+function leadStep(ans){if(ans!==undefined){lead.data[STEPS[lead.step][0]]=ans;lead.step++}
+  if(lead.step<STEPS.length){say(STEPS[lead.step][1]);return}
+  const d=lead.data;lead=null;
+  const txt=`Olá, sou ${d.nome} da empresa ${d.empresa} (${d.func} funcionários). Preciso de: ${d.servico}. Vim pelo site.`;
+  say(`Prontinho, ${esc(d.nome)}! Resumo do pedido:<br><b>${esc(d.empresa)}</b> · ${esc(d.func)} funcionários<br>${esc(d.servico)}`);
+  say(`<a href="${WA+encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar para o WhatsApp da ROS →</a><br>Se preferir, o número é <span class="mono">(22) 99600-4340</span>. No site final, o pedido também cai direto no painel de leads.`);
+  quick(['Outra dúvida'])}
+
+route();
+</script>
