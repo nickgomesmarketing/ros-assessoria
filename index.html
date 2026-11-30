@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROS Assessoria</title>
+<title>ROS Assessoria · Meio Ambiente e Segurança do Trabalho</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
@@ -74,7 +76,11 @@ header.site .wrap{display:flex;align-items:center;gap:20px;padding-block:10px}
 .logo{display:flex;color:var(--brand);text-decoration:none}
 :root[data-theme="dark"] .logo{color:var(--fg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{color:var(--fg)}}
-.logo svg{height:50px;width:auto}
+.logo img{height:58px;width:auto;display:block}
+.logo .logo-l{display:none}
+:root[data-theme="dark"] .logo .logo-d{display:none}:root[data-theme="dark"] .logo .logo-l{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-d{display:none}:root:not([data-theme="light"]) .logo .logo-l{display:block}}
+.foot-logo img{height:74px}
 nav.main{display:flex;gap:4px;margin-left:auto}
 nav.main a{padding:9px 12px;border-radius:999px;text-decoration:none;font:600 14px/1 var(--f-display);color:var(--muted)}
 nav.main a:hover{color:var(--fg);background:var(--surface-2)}
@@ -229,7 +235,7 @@ section.alt .svc-group{background:var(--bg)}
 
 /* diagnóstico */
 .diag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
-@media (max-width:920px){.diag{grid-template-columns:1fr}}
+@media (max-width:920px){.diag{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:22px;min-width:0}
 .step{display:grid;gap:12px}
 .step-h{display:flex;gap:10px;align-items:center;font:700 15px/1.2 var(--f-display)}
@@ -314,9 +320,178 @@ footer .logo{color:var(--on-brand)!important}
 .bot-in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 .bot-in input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 14px}
 .bot-in button{border:0;background:var(--leaf);color:#0B2414;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer}
-</style>
 
-<div class="proto-note">Protótipo navegável · textos, números e imagens a validar com a ROS antes da publicação</div>
+/* ===== destaques (v2) ===== */
+.btn-lg{padding:15px 24px;font-size:16px}
+.btn-xl{padding:18px 30px;font-size:17px;border-radius:16px}
+.btn-glow{box-shadow:0 0 0 0 rgba(143,209,74,.55),0 14px 30px -12px rgba(119,187,51,.7);animation:glow 2.6s infinite}
+.btn-glow:hover{background:#9BE052}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(143,209,74,.5),0 14px 30px -12px rgba(119,187,51,.7)}70%{box-shadow:0 0 0 14px rgba(143,209,74,0),0 14px 30px -12px rgba(119,187,51,.7)}100%{box-shadow:0 0 0 0 rgba(143,209,74,0),0 14px 30px -12px rgba(119,187,51,.7)}}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap}
+.on-brand .btn-ghost{color:var(--on-brand)}
+
+/* faixa de números */
+.stats-sec{padding-block:0;margin-top:-34px;position:relative;z-index:2}
+.stats{gap:12px;background:none;border:0;overflow:visible}
+.stat{background:var(--brand);color:var(--on-brand);border-radius:var(--r);padding:24px 22px;box-shadow:0 20px 40px -24px rgba(6,61,34,.8);display:grid;gap:6px;align-content:start;text-decoration:none;border:1px solid rgba(255,255,255,.06)}
+.stat b,:root[data-theme="dark"] .stat b{font:800 clamp(1.7rem,3vw,2.3rem)/1 var(--f-display);color:var(--leaf)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat b{color:var(--leaf)}}
+.stat span{color:var(--on-brand-muted);font-size:14.5px}
+.stat-hot{background:var(--leaf);color:#0B2414;transition:transform .15s}
+.stat-hot:hover{transform:translateY(-3px)}
+.stat-hot b,:root[data-theme="dark"] .stat-hot b{color:#063D22}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat-hot b{color:#063D22}}
+.stat-hot span{color:#16391F}
+.stat-hot em{font:700 13px/1 var(--f-display);font-style:normal;color:#063D22;margin-top:4px}
+
+/* cards escuros */
+.svc-group.dark,section.alt .svc-group.dark{background:linear-gradient(155deg,var(--brand-2),var(--brand));border-color:transparent;color:var(--on-brand);box-shadow:0 24px 48px -28px rgba(6,61,34,.9)}
+.svc-group.dark .ico{background:var(--leaf);color:#063D22}
+.svc-group.dark .svc-list small{color:var(--on-brand-muted)}
+.svc-group.dark .btn-brand{background:var(--leaf);color:#0B2414}
+.svc-group{box-shadow:0 14px 30px -24px rgba(6,61,34,.5)}
+
+/* bloco do Roberto */
+.feature{background:linear-gradient(140deg,var(--brand) 0%,#04291A 100%);color:var(--on-brand);border-radius:26px;padding:clamp(20px,4vw,44px);position:relative;overflow:hidden}
+.feature::after{content:"";position:absolute;right:-140px;bottom:-160px;width:420px;height:420px;border-radius:50%;border:56px solid rgba(119,187,51,.10);pointer-events:none}
+.feature .lead{color:var(--on-brand-muted)}
+.feature .eyebrow{color:var(--leaf)}
+.feature .portrait{box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.feat-facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.feat-facts li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;display:grid;gap:4px}
+.feat-facts b{font:800 1.5rem/1 var(--f-display);color:var(--leaf)}
+.feat-facts span{font-size:12.5px;color:var(--on-brand-muted);line-height:1.3}
+
+/* cursos em destaque */
+.courses-sec{background:radial-gradient(900px 400px at 85% 0%,rgba(119,187,51,.22),transparent 60%),linear-gradient(160deg,var(--brand-2),var(--brand) 60%,#03231A);color:var(--on-brand)}
+.courses-sec .lead{color:var(--on-brand-muted)}
+.courses-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+.courses-head .sec-head{max-width:640px}
+.courses-sec .cat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--on-brand);padding:22px;gap:8px;position:relative}
+.courses-sec .cat span{color:var(--on-brand-muted)}
+.courses-sec .cat:hover{border-color:var(--leaf);background:rgba(255,255,255,.1)}
+.courses-sec .cat .go{display:inline-flex;justify-self:start;margin-top:10px;padding:10px 14px;border-radius:999px;background:var(--leaf);color:#0B2414;font:700 13.5px/1 var(--f-display)}
+.courses-sec .cat.hot{background:var(--leaf);color:#0B2414;border-color:var(--leaf)}
+.courses-sec .cat.hot span{color:#16391F}
+.courses-sec .cat.hot .go{background:#063D22;color:var(--leaf)}
+.cat .badge{position:absolute;top:-10px;right:14px;font:700 10.5px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;background:#063D22;color:var(--leaf)!important;padding:6px 9px;border-radius:999px;border:1px solid var(--leaf)}
+.courses-sec .search-courses input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:var(--on-brand)}
+.courses-sec .search-courses input::placeholder{color:var(--on-brand-muted)}
+.courses-sec .disclaimer{color:var(--on-brand-muted)}
+.courses-sec .disclaimer a{color:var(--leaf)}
+
+/* ===== diagnóstico gamificado ===== */
+.game{--surface:#0F2418;--bg:#0A1A11;--surface-2:#173323;--line:#2A4A37;--fg:#E8F2E9;--muted:#A3BBA9;--leaf-ink:#A6DE6A;--ok:#86D486;--warn:#EBCB5E;--bad:#F3A764;--ok-bg:#173A22;--warn-bg:#3A3212;--bad-bg:#452A14;--btn-bg:#8FD14A;--btn-fg:#0B2414;color-scheme:dark;
+  color:var(--fg);background:radial-gradient(800px 420px at 10% 0%,rgba(119,187,51,.20),transparent 60%),radial-gradient(700px 500px at 100% 100%,rgba(119,187,51,.12),transparent 60%),linear-gradient(180deg,#063D22,#04200F);position:relative;overflow:hidden}
+.game::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000,transparent 80%);pointer-events:none}
+.game-wrap{position:relative;padding-block:48px 72px;display:grid;gap:32px}
+.game .eyebrow{color:var(--leaf)}
+.game h1{font-size:clamp(2rem,4.4vw,3.2rem);font-weight:800}
+.game h1 em{font-style:normal;color:var(--leaf)}
+.game .lead{color:var(--muted)}
+.game-hud{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:end}
+@media (max-width:860px){.game-hud{grid-template-columns:1fr}}
+.hud-card{background:rgba(8,24,15,.7);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;backdrop-filter:blur(6px)}
+.hud-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hud-top .mono{font-size:1.15rem;font-weight:600;color:var(--leaf)}
+.lvl-tag{font:800 14px/1 var(--f-display);padding:8px 12px;border-radius:999px;background:var(--bad-bg);color:var(--bad)}
+.lvl-tag[data-l="1"]{background:var(--warn-bg);color:var(--warn)}
+.lvl-tag[data-l="2"],.lvl-tag[data-l="3"]{background:var(--leaf);color:#0B2414}
+.xpbar{height:14px;border-radius:999px;background:#0A1A11;border:1px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;border-radius:999px;transition:width .7s cubic-bezier(.2,.8,.2,1),background .3s;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 8px,transparent 8px 16px)!important}
+.xpbar i{background-color:var(--leaf)}
+.hud-next{font-size:13.5px;color:var(--muted)}
+.phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.phases li{display:flex;align-items:center;gap:8px;font:600 12.5px/1.1 var(--f-display);color:var(--muted)}
+.phases span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font:600 11px/1 var(--f-mono);flex:none}
+.phases li.done{color:var(--fg)}
+.phases li.done span{background:var(--leaf);border-color:var(--leaf);color:#0B2414}
+.game .panel{background:rgba(15,36,24,.85);border-color:var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.game .step{padding:16px;border-radius:14px;border:1px solid transparent;transition:border-color .2s,background .2s}
+.game .step.done{border-color:rgba(143,209,74,.35);background:rgba(143,209,74,.05)}
+.game .step-h .n{background:#0A1A11;border:2px solid var(--line);color:var(--muted)}
+.game .step.done .step-h .n{background:var(--leaf);border-color:var(--leaf);color:#0B2414}
+.xp-hint{margin-left:auto;font:600 11px/1 var(--f-mono);color:var(--leaf);text-transform:uppercase;letter-spacing:.06em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{position:relative}
+.tile input{position:absolute;opacity:0;pointer-events:none}
+.tile>span{display:grid;gap:8px;height:100%;padding:12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);cursor:pointer;font-size:13.5px;line-height:1.3;transition:transform .12s,border-color .12s,background .12s}
+.tile>span:hover{transform:translateY(-2px);border-color:var(--leaf)}
+.tile b{font-weight:600}
+.tile input:checked+span{background:linear-gradient(150deg,#2E6B1C,#174A24);border-color:var(--leaf);box-shadow:0 0 0 3px rgba(143,209,74,.18),0 10px 20px -10px rgba(143,209,74,.5)}
+.tile input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:2px}
+.risk-dots{display:flex;gap:3px;align-items:center;font:500 11px/1 var(--f-mono);color:var(--muted)}
+.risk-dots i{width:10px;height:5px;border-radius:2px;background:var(--line)}
+.risk-dots i.on{background:var(--warn)}
+.emp-box{display:grid;gap:10px;margin-top:6px}
+.emp-row{display:flex;gap:8px;align-items:center}
+.emp-row input{width:110px;text-align:center;font:800 1.4rem/1 var(--f-display);padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.stepper{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);font:800 1.4rem/1 var(--f-display);cursor:pointer}
+.stepper:hover{border-color:var(--leaf);color:var(--leaf)}
+#empR{width:100%;accent-color:#8FD14A}
+.game .chip>span{background:var(--bg);border:1.5px solid var(--line);padding:10px 14px;transition:transform .12s,border-color .12s}
+.game .chip>span:hover{transform:translateY(-2px);border-color:var(--leaf)}
+.game .chip .tick{width:16px;height:16px;border-radius:5px;border:2px solid var(--muted);display:inline-block;flex:none;position:relative}
+.game .chip input:checked+span{background:linear-gradient(150deg,#2E6B1C,#174A24);border-color:var(--leaf);color:var(--fg);animation:pop .25s}
+.game .chip input:checked+span .tick{background:var(--leaf);border-color:var(--leaf)}
+.game .chip input:checked+span .tick::after{content:"";position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #0B2414;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chip .plus{font:600 10.5px/1 var(--f-mono);color:var(--leaf);opacity:.8}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.game .kpi,.game .items li{background:var(--bg);border:1px solid var(--line)}
+.game .items a{background:var(--leaf);color:#0B2414;padding:7px 10px;border-radius:999px;text-decoration:none}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.medal{display:inline-flex;align-items:center;gap:6px;padding:7px 11px 7px 7px;border-radius:999px;border:1.5px dashed var(--line);font:700 12.5px/1 var(--f-display);color:var(--muted)}
+.medal i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#0A1A11;font-size:12px}
+.medal.got{border-style:solid;border-color:var(--leaf);color:var(--fg);background:rgba(143,209,74,.1)}
+.medal.got i{background:var(--leaf);color:#0B2414}
+.game .field input{background:var(--bg);border-color:var(--line)}
+.game .result{border-color:rgba(143,209,74,.35)}
+
+/* contato */
+.ct-card{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:22px;border-radius:18px;text-decoration:none}
+.ct-card small{display:block;font:600 11.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.ct-card b{display:block;font:800 1.15rem/1.25 var(--f-display)}
+.ct-card>span:last-child{display:grid}
+.ct-ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
+.ct-ico svg{width:28px;height:28px}
+.ct-wa{background:var(--leaf);color:#0B2414;box-shadow:0 18px 36px -18px rgba(119,187,51,.9);transition:transform .15s}
+.ct-wa:hover{transform:translateY(-2px)}
+.ct-wa .ct-ico{background:#063D22;color:var(--leaf)}
+.ct-wa b{font-size:1.6rem}
+.ct-wa em{font:700 14px/1 var(--f-display);font-style:normal;margin-top:8px}
+.ct-addr{background:linear-gradient(150deg,var(--brand-2),var(--brand));color:var(--on-brand)}
+.ct-addr small{color:var(--leaf)}
+.ct-addr span{color:var(--on-brand-muted)}
+.ct-addr .ct-ico{background:rgba(255,255,255,.08);color:var(--leaf)}
+.ct-social{background:var(--brand);color:var(--on-brand);border-radius:18px;padding:20px;display:grid;gap:12px}
+.ct-social .label{color:var(--on-brand)}
+.ct-soc-grid{display:grid;gap:8px}
+.ct-soc-grid a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-decoration:none;transition:border-color .15s,background .15s}
+.ct-soc-grid a:hover{border-color:var(--leaf);background:rgba(255,255,255,.1)}
+.ct-soc-grid .soc{width:40px;height:40px;background:var(--leaf);color:#063D22;border-radius:10px}
+.ct-soc-grid .soc svg{width:20px;height:20px}
+.ct-soc-grid small{display:block;color:var(--on-brand-muted);font-size:12.5px}
+.check a{color:var(--leaf-ink);font-weight:600}
+
+/* cookies */
+.link-btn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:inherit}
+.cookie{position:fixed;left:0;right:0;bottom:0;z-index:80;padding:12px max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.cookie-in{max-width:1160px;margin:0 auto;background:#04241A;color:var(--on-brand);border:1px solid rgba(143,209,74,.35);border-radius:18px;padding:16px 18px;display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+.cookie-in p{font-size:14px;color:var(--on-brand-muted);flex:1 1 420px}
+.cookie-in p b{color:var(--on-brand)}
+.cookie-in a{color:var(--leaf);font-weight:600}
+.cookie-btns{display:flex;gap:8px;flex-wrap:wrap}
+.cookie .btn-ghost{color:var(--on-brand)}
+body.has-cookie .bot-fab{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+@media (min-width:760px){body.has-cookie .bot-fab{bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+.article ul{padding-left:20px}
+.panel{grid-template-columns:minmax(0,1fr)}
+#result>div{grid-template-columns:minmax(0,1fr)}
+.items li{grid-template-columns:auto minmax(0,1fr) auto}
+body{margin:0}
+.kpi b{overflow-wrap:anywhere}
+@media (max-width:480px){.gauge-row{grid-template-columns:1fr;justify-items:start}.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child{grid-column:1/-1}}
+</style>
 
 <div class="topbar"><div class="wrap">
   <span>Rio das Ostras · Macaé · Região dos Lagos &nbsp;·&nbsp; <a href="https://api.whatsapp.com/send?phone=5522996004340" target="_blank" rel="noopener">WhatsApp (22) 99600-4340</a></span>
@@ -329,19 +504,8 @@ footer .logo{color:var(--on-brand)!important}
 
 <header class="site"><div class="wrap">
   <a class="logo" href="#inicio" aria-label="ROS Assessoria, início">
-    <svg viewBox="0 0 180 92" role="img" aria-hidden="true">
-      <text x="6" y="56" font-family="Montserrat,sans-serif" font-weight="800" font-size="66" fill="currentColor">R</text>
-      <g transform="translate(92 33)">
-        <circle r="24" fill="none" stroke="currentColor" stroke-width="10"/>
-        <path d="M-1-16C12-11 14 5 1 14-10 6-10-8-1-16Z" fill="#77BB33" transform="rotate(38)"/>
-        <path d="M0-9V11" stroke="#063D22" stroke-width="1.8" transform="rotate(38)"/>
-      </g>
-      <text x="126" y="56" font-family="Montserrat,sans-serif" font-weight="800" font-size="66" fill="currentColor">S</text>
-      <rect x="6" y="66" width="34" height="2.2" fill="#77BB33"/>
-      <rect x="140" y="66" width="34" height="2.2" fill="#77BB33"/>
-      <text x="90" y="71" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="13" letter-spacing="3" fill="currentColor">ASSESSORIA</text>
-      <text x="90" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-weight="500" font-size="9.4" fill="currentColor" opacity=".8">Meio Ambiente e Segurança do Trabalho</text>
-    </svg>
+    <img class="logo-d" src="img/logo.svg" alt="ROS Assessoria · Meio Ambiente e Segurança do Trabalho" width="271" height="148">
+    <img class="logo-l" src="img/logo-light.svg" alt="" aria-hidden="true" width="271" height="148">
   </a>
   <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
   <nav class="main" id="mainNav" aria-label="Principal">
@@ -374,11 +538,11 @@ footer .logo{color:var(--on-brand)!important}
     </div>
   </div></div>
 
-  <section class="block"><div class="wrap">
+  <section class="block stats-sec"><div class="wrap">
     <div class="stats">
       <div class="stat"><b>24 anos</b><span>de experiência em campo</span></div>
-      <div class="stat"><b>~200</b><span>cursos EAD com certificado</span></div>
-      <div class="stat"><b>NR 1 a 35</b><span>formação e reciclagem</span></div>
+      <a class="stat stat-hot" href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener"><b>~200</b><span>cursos EAD com certificado</span><em>Ver cursos →</em></a>
+      <div class="stat"><b>NR 1 a 38</b><span>formação e reciclagem</span></div>
       <div class="stat"><b>Offshore</b><span>e onshore, indústria e obras</span></div>
     </div>
   </div></section>
@@ -386,10 +550,10 @@ footer .logo{color:var(--on-brand)!important}
   <section class="block alt"><div class="wrap">
     <div class="sec-head"><p class="eyebrow">O que fazemos</p><h2>Do laudo ao licenciamento, num só parceiro</h2><p class="lead">Atendemos empresas que precisam cumprir as NRs e a legislação ambiental sem parar a operação.</p></div>
     <div class="svc-groups" id="homeSvc"></div>
-    <div style="margin-top:24px"><a class="btn btn-brand" href="#servicos">Ver serviços e cursos</a></div>
+    <div class="btn-row" style="margin-top:28px"><a class="btn btn-brand btn-lg" href="#servicos">Ver serviços e cursos</a><a class="btn btn-leaf btn-lg btn-glow" href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener">Ver cursos na plataforma →</a></div>
   </div></section>
 
-  <section class="block"><div class="wrap split">
+  <section class="block"><div class="wrap"><div class="feature split">
     <div class="portrait">
       <img class="ph" src="img/roberto.jpg" alt="Roberto Santos com macacão laranja e capacete verde no convés de uma plataforma offshore" width="900" height="1125">
       <p class="cap"><b>Roberto Santos</b>Fundador da ROS Assessoria</p>
@@ -398,12 +562,16 @@ footer .logo{color:var(--on-brand)!important}
       <p class="eyebrow">Quem conduz o seu projeto</p>
       <h2 style="font-size:clamp(1.6rem,3vw,2.3rem)">Experiência de plataforma, linguagem de quem resolve</h2>
       <p class="lead">Roberto Santos passou mais de duas décadas em projetos onshore, offshore e de construção civil na região de Macaé, incluindo HSE em campanha de manutenção de plataforma. Hoje leva essa prática para empresas de todos os portes, e também atua como perito judicial e assistente técnico.</p>
-      <div><a class="btn btn-brand" href="#quem-sou-eu">Conhecer a trajetória</a></div>
+      <ul class="feat-facts"><li><b>24</b><span>anos de campo</span></li><li><b>~10</b><span>empresas de óleo e gás</span></li><li><b>P-54</b><span>HSE offshore</span></li></ul>
+      <div><a class="btn btn-leaf" href="#quem-sou-eu">Conhecer a trajetória</a></div>
     </div>
-  </div></section>
+  </div></div></section>
 
-  <section class="block alt"><div class="wrap">
-    <div class="sec-head"><p class="eyebrow">Cursos EAD</p><h2>Treine a equipe hoje, com certificado válido em todo o país</h2></div>
+  <section class="block courses-sec on-brand"><div class="wrap">
+    <div class="courses-head">
+      <div class="sec-head" style="margin:0"><p class="eyebrow">Cursos EAD · ~200 cursos · NR 1 a 38</p><h2>Treine a equipe hoje, com certificado válido em todo o país</h2><p class="lead">Matrícula na hora, aulas no celular e certificado com validação online.</p></div>
+      <a class="btn btn-leaf btn-xl btn-glow" href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener">Ver cursos na plataforma →</a>
+    </div>
     <div class="cats" id="homeCats"></div>
   </div></section>
 
@@ -456,19 +624,20 @@ footer .logo{color:var(--on-brand)!important}
 <div data-page="servicos" hidden>
   <div class="band on-brand"><div class="wrap">
     <p class="eyebrow">Serviços e cursos</p>
-    <h1 style="margin-top:14px">Consultoria completa em <em>SST e meio ambiente</em></h1>
-    <p class="lead" style="margin-top:16px">Escolha o serviço e peça um orçamento, ou capacite sua equipe na nossa plataforma EAD.</p>
+    <h1 style="margin-top:14px">Cursos online de NR e consultoria em <em>SST e meio ambiente</em></h1>
+    <p class="lead" style="margin-top:16px">Capacite sua equipe agora na nossa plataforma EAD, ou peça um orçamento de consultoria.</p>
+    <div class="hero-ctas"><a class="btn btn-leaf btn-lg btn-glow" href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener">Ver cursos na plataforma →</a><a class="btn btn-ghost" href="#consultoria">Ver consultoria</a></div>
   </div></div>
-  <section class="block"><div class="wrap">
-    <div class="svc-groups" id="allSvc"></div>
-  </div></section>
-  <section class="block alt"><div class="wrap">
-    <div class="sec-head"><p class="eyebrow">Plataforma EAD</p><h2>Cursos online com certificado e validação</h2><p class="lead">Videoaulas, materiais, avaliações e certificado automático com logs de acesso que atendem à NR 1. Os cursos abrem na nossa plataforma de ensino.</p></div>
+  <section class="block courses-sec on-brand"><div class="wrap">
+    <div class="courses-head">
+      <div class="sec-head" style="margin:0"><p class="eyebrow">1 · Plataforma EAD</p><h2>Cursos online com certificado e validação</h2><p class="lead">Videoaulas, materiais, avaliações e certificado automático com logs de acesso que atendem à NR 1. Os cursos abrem na nossa plataforma de ensino.</p></div>
+      <a class="btn btn-leaf btn-xl btn-glow" href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener">Ver todos os cursos →</a>
+    </div>
     <div class="cats" id="allCats"></div>
     <form class="search-courses" id="courseSearch" role="search">
       <label class="sr" for="cq" style="position:absolute;left:-9999px">Buscar curso</label>
       <input id="cq" placeholder="Busque um curso, ex.: NR 10, NR 33, CIPA">
-      <button class="btn btn-brand" type="submit">Buscar na plataforma</button>
+      <button class="btn btn-leaf" type="submit">Buscar na plataforma</button>
     </form>
     <p id="courseSearchOut" class="disclaimer" style="margin-top:10px"></p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
@@ -476,38 +645,58 @@ footer .logo{color:var(--on-brand)!important}
       <a class="btn btn-ghost btn-sm" href="https://rosengenharia.nrsst.com/painel/" target="_blank" rel="noopener">Área do aluno</a>
     </div>
   </div></section>
-  <section class="block"><div class="wrap">
+  <section class="block" style="padding-bottom:0"><div class="wrap">
     <div class="cta-band"><div style="display:grid;gap:8px"><h2>Treinamento para a equipe inteira?</h2><p>Plano Empresa com vouchers em lote, relatórios de conclusão e turmas in company.</p></div><a class="btn btn-leaf" href="#contato" data-svc="Plano Empresa (treinamento de equipes)">Pedir proposta para empresa</a></div>
+  </div></section>
+  <section class="block" id="consultoria"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">2 · Consultoria</p><h2>Consultoria completa em SST e meio ambiente</h2><p class="lead">Escolha o serviço e peça um orçamento. O mesmo responsável do começo ao fim.</p></div>
+    <div class="svc-groups" id="allSvc"></div>
   </div></section>
 </div>
 
 <!-- ================= DIAGNÓSTICO ================= -->
 <div data-page="diagnostico" hidden>
-  <div class="band on-brand"><div class="wrap">
-    <p class="eyebrow">Ferramenta gratuita</p>
-    <h1 style="margin-top:14px">Diagnóstico de <em>Conformidade NR</em></h1>
-    <p class="lead" style="margin-top:16px">Responda três perguntas e veja grau de risco, CIPA, SESMT, documentos e treinamentos que se aplicam à sua empresa. O resultado atualiza na hora.</p>
-  </div></div>
-  <section class="block"><div class="wrap diag">
-    <form class="panel" id="diagForm" onsubmit="return false">
-      <div class="step">
-        <div class="step-h"><span class="n">1</span>Sua empresa</div>
-        <div class="form-grid">
-          <div class="field"><label for="sector">Setor de atividade</label><select id="sector"></select></div>
-          <div class="field"><label for="emp">Nº de funcionários</label><input id="emp" type="number" min="1" max="10000" value="45" inputmode="numeric"></div>
+  <section class="game"><div class="wrap game-wrap">
+    <div class="game-hud">
+      <div style="display:grid;gap:12px">
+        <p class="eyebrow">Ferramenta gratuita · Missão conformidade</p>
+        <h1>Diagnóstico de <em>Conformidade NR</em></h1>
+        <p class="lead">Complete as 3 fases e descubra o nível da sua empresa: grau de risco, CIPA, SESMT, documentos e treinamentos obrigatórios. O placar atualiza a cada resposta.</p>
+      </div>
+      <div class="hud-card" aria-live="polite">
+        <div class="hud-top"><span class="lvl-tag" id="hudLvl">Nível 1</span><span class="mono" id="hudPts">0 pts</span></div>
+        <div class="xpbar"><i id="xpFill"></i></div>
+        <div class="hud-next" id="hudNext"></div>
+        <ol class="phases" id="phases"><li data-p="1"><span>1</span>Empresa</li><li data-p="2"><span>2</span>Atividades</li><li data-p="3"><span>3</span>Em dia</li></ol>
+      </div>
+    </div>
+    <div class="diag">
+      <form class="panel" id="diagForm" onsubmit="return false">
+        <div class="step" data-step="1">
+          <div class="step-h"><span class="n">1</span>Fase 1 · Escolha o setor da sua empresa</div>
+          <div class="tiles" id="sectors" role="radiogroup" aria-label="Setor de atividade"></div>
+          <div class="emp-box">
+            <label class="label" for="emp">Nº de funcionários</label>
+            <div class="emp-row">
+              <button type="button" class="stepper" data-d="-1" aria-label="Diminuir">−</button>
+              <input id="emp" type="number" min="1" max="10000" value="45" inputmode="numeric">
+              <button type="button" class="stepper" data-d="1" aria-label="Aumentar">+</button>
+            </div>
+            <input id="empR" type="range" min="1" max="1000" value="45" aria-label="Nº de funcionários (controle deslizante)">
+          </div>
         </div>
-      </div>
-      <div class="step">
-        <div class="step-h"><span class="n">2</span>Atividades e exposições presentes</div>
-        <div class="chips" id="acts"></div>
-      </div>
-      <div class="step">
-        <div class="step-h"><span class="n">3</span>O que já está em dia</div>
-        <div class="chips" id="has"></div>
-      </div>
-      <p class="disclaimer">Estimativa orientativa com base na NR 4, NR 5 e nas NRs de cada atividade. O enquadramento final depende do CNAE e de visita técnica.</p>
-    </form>
-    <div class="panel result" id="result" aria-live="polite"></div>
+        <div class="step" data-step="2">
+          <div class="step-h"><span class="n">2</span>Fase 2 · Atividades e exposições presentes</div>
+          <div class="chips" id="acts"></div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="step-h"><span class="n">3</span>Fase 3 · O que já está em dia <span class="xp-hint">cada item soma pontos</span></div>
+          <div class="chips" id="has"></div>
+        </div>
+        <p class="disclaimer">Estimativa orientativa com base na NR 4, NR 5 e nas NRs de cada atividade. O enquadramento final depende do CNAE e de visita técnica.</p>
+      </form>
+      <div class="panel result" id="result" aria-live="polite"></div>
+    </div>
   </div></section>
 </div>
 
@@ -561,26 +750,80 @@ footer .logo{color:var(--on-brand)!important}
         <div class="field"><label for="le">E-mail</label><input id="le" type="email" autocomplete="email"></div>
         <div class="field full"><label for="ls">Serviço de interesse</label><select id="ls"></select></div>
         <div class="field full"><label for="lm">Mensagem</label><textarea id="lm" placeholder="Conte um pouco sobre a empresa, nº de funcionários e o que precisa."></textarea></div>
-        <label class="check full"><input type="checkbox" id="lg">Autorizo a ROS a usar estes dados para responder ao meu contato, conforme a LGPD.</label>
+        <label class="check full"><input type="checkbox" id="lg"><span>Autorizo a ROS a usar estes dados para responder ao meu contato, conforme a LGPD e a <a href="#privacidade">Política de privacidade</a>.</span></label>
       </div>
       <p id="leadErr" class="disclaimer" style="color:var(--bad)" hidden></p>
       <button class="btn btn-brand" type="submit" style="justify-self:start">Enviar pedido de orçamento</button>
       <div class="success" id="leadOk" hidden>Recebemos seu pedido. No site final, ele cai no painel de leads e no WhatsApp da ROS.</div>
     </form>
-    <div style="display:grid;gap:20px">
+    <div style="display:grid;gap:16px">
+      <a class="ct-card ct-wa" href="https://api.whatsapp.com/send?phone=5522996004340&text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20ROS." target="_blank" rel="noopener">
+        <span class="ct-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg></span>
+        <span><small>WhatsApp · resposta rápida</small><b>(22) 99600-4340</b><em>Chamar no WhatsApp →</em></span>
+      </a>
+      <div class="ct-card ct-addr">
+        <span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
+        <span><small>Endereço</small><b>Rua Alarico Pólito de Menezes, 326</b><span>Jardim Campomar, Rio das Ostras/RJ · 28890-392</span>
+        <a class="btn btn-leaf btn-sm" style="margin-top:12px;justify-self:start" href="https://www.google.com/maps/search/?api=1&query=Rua+Alarico+P%C3%B3lito+de+Menezes%2C+326%2C+Jardim+Campomar%2C+Rio+das+Ostras+RJ+28890-392" target="_blank" rel="noopener">Abrir no mapa</a></span>
+      </div>
+      <div class="ct-social">
+        <p class="label">Siga a ROS nas redes</p>
+        <div class="ct-soc-grid">
+          <a href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2.3 9h3.4v12H2.3V9Zm6 0h3.3v1.7h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.4V21h-3.4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H8.3V9Z"/></svg></span><span><b>LinkedIn</b><small>/in/robertosantostst</small></span></a>
+          <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><b>Instagram</b><small>@rosassessoria · a confirmar</small></span></a>
+          <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></span><span><b>Facebook</b><small>/rosassessoria · a confirmar</small></span></a>
+        </div>
+      </div>
       <div class="panel info-list">
-        <div><small>WhatsApp</small><span><span class="mono">(22) 99600-4340</span><button class="copy" data-copy="(22) 99600-4340" type="button">Copiar</button></span></div>
-        <div><small>Endereço</small><span>Rua Alarico Pólito de Menezes, 326<br>Jardim Campomar, Rio das Ostras/RJ · 28890-392</span></div>
         <div><small>Atendimento</small><span>Segunda a sexta, 8h às 18h <span class="disclaimer">(a confirmar)</span></span></div>
         <div><small>CNPJ</small><span class="mono">70.042.823/0001-65</span></div>
       </div>
-      <div class="panel social-card">
-        <p class="label">Redes sociais</p>
-        <a href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2.3 9h3.4v12H2.3V9Zm6 0h3.3v1.7h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.4V21h-3.4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H8.3V9Z"/></svg></span><span><b>LinkedIn</b><small>/in/robertosantostst</small></span></a>
-        <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Instagram</b><small>@rosassessoria · a confirmar</small></span></a>
-        <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></span><span><b>Facebook</b><small>/rosassessoria · a confirmar</small></span></a>
-      </div>
     </div>
+  </div></section>
+</div>
+
+<!-- ================= PRIVACIDADE ================= -->
+<div data-page="privacidade" hidden>
+  <div class="band on-brand"><div class="wrap">
+    <p class="eyebrow">LGPD · Lei 13.709/2018</p>
+    <h1 style="margin-top:14px">Política de privacidade <em>e cookies</em></h1>
+    <p class="lead" style="margin-top:16px">Como a ROS Assessoria trata os dados de quem visita este site.</p>
+  </div></div>
+  <section class="block"><div class="wrap">
+    <article class="article">
+      <p class="disclaimer">Última atualização: novembro de 2026.</p>
+      <h2>1. Quem é o controlador</h2>
+      <p>ROS Assessoria em Meio Ambiente e Segurança do Trabalho, CNPJ 70.042.823/0001-65, Rua Alarico Pólito de Menezes, 326, Jardim Campomar, Rio das Ostras/RJ, CEP 28890-392. Contato para assuntos de privacidade: WhatsApp (22) 99600-4340.</p>
+      <h2>2. Quais dados coletamos</h2>
+      <ul>
+        <li><b>Dados que você informa:</b> nome, empresa, WhatsApp, e-mail e mensagem, quando você preenche o formulário de contato, pede o relatório do Diagnóstico NR ou conversa com a assistente Íris.</li>
+        <li><b>Respostas do Diagnóstico NR:</b> setor, número de funcionários e atividades. O cálculo é feito no seu próprio navegador.</li>
+        <li><b>Dados de navegação:</b> informações técnicas como endereço IP, navegador e páginas acessadas, registradas pelo servidor de hospedagem por segurança.</li>
+      </ul>
+      <h2>3. Para que usamos</h2>
+      <ul>
+        <li>Responder ao seu contato e enviar orçamentos ou o relatório solicitado (base legal: seu consentimento e procedimentos preliminares a contrato).</li>
+        <li>Manter o site seguro e funcionando (base legal: legítimo interesse).</li>
+        <li>Cumprir obrigações legais e regulatórias, quando aplicável.</li>
+      </ul>
+      <p>Não vendemos nem alugamos seus dados.</p>
+      <h2>4. Cookies e armazenamento local</h2>
+      <ul>
+        <li><b>Necessários:</b> guardam a sua escolha sobre cookies neste aviso. Não podem ser desativados.</li>
+        <li><b>Recursos de terceiros:</b> as fontes do site são carregadas do Google Fonts, e os links para a plataforma de cursos, WhatsApp, LinkedIn e Google Maps levam a serviços com políticas próprias.</li>
+        <li><b>Medição de audiência:</b> se no futuro usarmos ferramentas de estatística ou de anúncios, elas só serão ativadas quando você clicar em “Aceitar todos”.</li>
+      </ul>
+      <p>Você pode mudar sua escolha a qualquer momento em <button type="button" class="link-btn" data-cookie-open>Preferências de cookies</button>.</p>
+      <h2>5. Compartilhamento</h2>
+      <p>Seus dados podem ser tratados por fornecedores que nos ajudam a operar o site e o atendimento, como hospedagem, plataforma de cursos EAD e WhatsApp, sempre na medida necessária para cada finalidade.</p>
+      <h2>6. Por quanto tempo guardamos</h2>
+      <p>Pelo tempo necessário para atender ao seu pedido e à relação comercial, ou pelo prazo exigido em lei. Depois disso, os dados são eliminados ou anonimizados.</p>
+      <h2>7. Seus direitos</h2>
+      <p>Você pode pedir confirmação de tratamento, acesso, correção, anonimização, portabilidade, eliminação dos dados tratados com consentimento, informação sobre compartilhamento e revogação do consentimento, conforme o art. 18 da LGPD. Basta falar conosco pelo WhatsApp (22) 99600-4340. Você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+      <h2>8. Segurança</h2>
+      <p>Adotamos medidas técnicas e administrativas razoáveis para proteger os dados contra acesso não autorizado, perda ou alteração.</p>
+      <div style="margin-top:24px"><a class="btn btn-brand" href="#contato">Falar com a ROS</a></div>
+    </article>
   </div></section>
 </div>
 </main>
@@ -588,7 +831,7 @@ footer .logo{color:var(--on-brand)!important}
 <footer>
   <div class="wrap">
     <div style="display:grid;gap:14px;align-content:start">
-      <a class="logo" href="#inicio" aria-label="ROS Assessoria" id="footLogo"></a>
+      <a class="logo foot-logo" href="#inicio" aria-label="ROS Assessoria"><img src="img/logo-light.svg" alt="ROS Assessoria · Meio Ambiente e Segurança do Trabalho" width="271" height="148"></a>
       <p>Cuidar hoje. Proteger sempre. Preservar o amanhã.</p>
       <div class="socials" id="footSoc"></div>
     </div>
@@ -596,8 +839,19 @@ footer .logo{color:var(--on-brand)!important}
     <div><h4>Plataforma EAD</h4><a href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener">Todos os cursos</a><a href="https://rosengenharia.nrsst.com/painel/" target="_blank" rel="noopener">Área do aluno</a><a href="https://rosengenharia.nrsst.com/validador-certificado/" target="_blank" rel="noopener">Validar certificado</a><a href="https://rosengenharia.nrsst.com/plano-pedagogico/" target="_blank" rel="noopener">Plano pedagógico</a></div>
     <div><h4>Contato</h4><p>(22) 99600-4340</p><p style="margin-top:6px">Rio das Ostras/RJ</p></div>
   </div>
-  <div class="legal"><div class="wrap"><span>ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65</span><span>Política de privacidade · LGPD</span></div></div>
+  <div class="legal"><div class="wrap"><span>ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65</span><span><a href="#privacidade" style="display:inline">Política de privacidade</a> · <button type="button" class="link-btn" id="cookiePrefs">Preferências de cookies</button></span></div></div>
 </footer>
+
+<!-- aviso de cookies (LGPD) -->
+<div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Aviso de privacidade e cookies" hidden>
+  <div class="cookie-in">
+    <p><b>Sua privacidade importa.</b> Usamos cookies e armazenamento local necessários para o site funcionar e, com sua permissão, para medir a audiência. Saiba mais na nossa <a href="#privacidade">Política de privacidade</a>.</p>
+    <div class="cookie-btns">
+      <button type="button" class="btn btn-ghost btn-sm" id="ckNec">Apenas necessários</button>
+      <button type="button" class="btn btn-leaf btn-sm" id="ckAll">Aceitar todos</button>
+    </div>
+  </div>
+</div>
 
 <!-- assistente virtual -->
 <button class="bot-fab" id="botFab" aria-expanded="false" aria-controls="bot">
@@ -670,15 +924,14 @@ const TIMELINE=[
 ];
 
 /* ---------- render estáticos ---------- */
-function svcHTML(list,brief){return list.map(s=>`<div class="svc-group"><h3><span class="ico">${ICONS[s.icon]}</span>${esc(s.title)}</h3><ul class="svc-list">${s.items.slice(0,brief?3:9).map(i=>`<li><span><b>${esc(i[0])}</b><small>${esc(i[1])}</small></span></li>`).join('')}</ul>${brief?'':`<a class="btn btn-brand btn-sm" style="justify-self:start" href="#contato" data-svc="${esc(s.title)}">Pedir orçamento</a>`}</div>`).join('')}
+function svcHTML(list,brief){return list.map((s,i)=>`<div class="svc-group${(i===0||i===3)?' dark':''}"><h3><span class="ico">${ICONS[s.icon]}</span>${esc(s.title)}</h3><ul class="svc-list">${s.items.slice(0,brief?3:9).map(i=>`<li><span><b>${esc(i[0])}</b><small>${esc(i[1])}</small></span></li>`).join('')}</ul>${brief?'':`<a class="btn btn-brand btn-sm" style="justify-self:start" href="#contato" data-svc="${esc(s.title)}">Pedir orçamento</a>`}</div>`).join('')}
 q('#homeSvc').innerHTML=svcHTML(SERVICES,true);
 q('#allSvc').innerHTML=svcHTML(SERVICES,false);
-const catHTML=CATS.map(c=>`<a class="cat" href="${PLAT}/?course_category=${c[2]}" target="_blank" rel="noopener"><b>${esc(c[0])}</b><span>${esc(c[1])}</span><span class="go">Ver cursos na plataforma →</span></a>`).join('');
+const catHTML=CATS.map((c,i)=>`<a class="cat${i<2?' hot':''}" href="${PLAT}/?course_category=${c[2]}" target="_blank" rel="noopener">${i<2?'<span class="badge">Mais procurado</span>':''}<b>${esc(c[0])}</b><span>${esc(c[1])}</span><span class="go">Ver cursos na plataforma →</span></a>`).join('');
 q('#homeCats').innerHTML=catHTML;q('#allCats').innerHTML=catHTML;
 const postHTML=POSTS.map(p=>`<a class="post" href="${p.live?'#blog':'#blog'}" data-post="${p.live?p.id:''}"><div class="thumb"><img src="img/${p.img}" alt="${esc(p.alt)}" loading="lazy"><span class="tag">${esc(p.tag)}</span></div><div class="body"><span class="meta">${esc(p.m)}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`).join('');
 q('#homePosts').innerHTML=postHTML;q('#allPosts').innerHTML=postHTML;
 q('#timeline').innerHTML=TIMELINE.map((t,i)=>`<li class="${i===TIMELINE.length-1?'now':''}"><span class="yr">${esc(t[0])}</span><b>${esc(t[1])}</b><p>${esc(t[2])}</p></li>`).join('');
-q('#footLogo').innerHTML=q('header .logo').innerHTML;
 q('#footSoc').innerHTML=q('.topbar .socials').innerHTML;
 const svcOpts=['Ainda não sei, quero uma orientação',...SERVICES.map(s=>s.title),'Plano Empresa (treinamento de equipes)','Diagnóstico NR: quero o relatório completo'];
 q('#ls').innerHTML=svcOpts.map(o=>`<option>${esc(o)}</option>`).join('');
@@ -686,14 +939,15 @@ q('#ls').innerHTML=svcOpts.map(o=>`<option>${esc(o)}</option>`).join('');
 /* ---------- roteamento ---------- */
 let openPost='';
 function route(){
-  const h=(location.hash||'#inicio').slice(1);
+  let h=(location.hash||'#inicio').slice(1);
+  if(h==='consultoria'){h='servicos';route.jump='consultoria'}
   const page=document.querySelector(`[data-page="${h}"]`)?h:'inicio';
   document.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==page);
   document.querySelectorAll('nav.main a').forEach(a=>{if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(page==='blog'){q('#postZql').hidden=openPost!=='zql';q('#blogList').hidden=openPost==='zql';}
   if(page!=='blog')openPost='';
   q('#mainNav').classList.remove('open');q('#menuBtn').setAttribute('aria-expanded','false');
-  window.scrollTo({top:0});
+  if(route.jump){const el=document.getElementById(route.jump);route.jump='';setTimeout(()=>el&&el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0});
 }
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
@@ -725,9 +979,12 @@ const ACTS=[
  ['carga','Ponte rolante, talha ou empilhadeira','NR 11'],['agentes','Ruído, calor ou produtos químicos','NR 9/15'],['polui','Resíduos, efluentes ou emissões','Ambiental']
 ];
 const HAS=[['pgr','PGR atualizado'],['pcmso','PCMSO'],['ltcat','LTCAT / laudos'],['cipa','CIPA ou representante'],['trein','Treinamentos em dia'],['lic','Licença ambiental']];
-q('#sector').innerHTML=SECTORS.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('');
-q('#sector').value='oleo';
-const chip=(name,id,label,sub,checked)=>`<label class="chip"><input type="checkbox" name="${name}" value="${id}" ${checked?'checked':''}><span>${esc(label)}${sub?` <span class="mono">${esc(sub)}</span>`:''}</span></label>`;
+q('#sectors').innerHTML=SECTORS.map(s=>`<label class="tile"><input type="radio" name="sector" value="${s[0]}" ${s[0]==='oleo'?'checked':''}><span><b>${esc(s[1])}</b><small class="risk-dots" aria-label="Grau de risco ${s[2]}">${[1,2,3,4].map(i=>`<i class="${i<=s[2]?'on':''}"></i>`).join('')} grau ${s[2]}</small></span></label>`).join('');
+const empN=q('#emp'),empR=q('#empR');
+empN.addEventListener('input',()=>{empR.value=Math.min(1000,parseInt(empN.value,10)||1)});
+empR.addEventListener('input',()=>{empN.value=empR.value});
+document.querySelectorAll('.stepper').forEach(b=>b.onclick=()=>{const v=Math.max(1,Math.min(10000,(parseInt(empN.value,10)||1)+ +b.dataset.d*((parseInt(empN.value,10)||1)>=100?10:1)));empN.value=v;empR.value=Math.min(1000,v);diagnose()});
+const chip=(name,id,label,sub,checked)=>`<label class="chip"><input type="checkbox" name="${name}" value="${id}" ${checked?'checked':''}><span><i class="tick" aria-hidden="true"></i>${esc(label)}${sub?` <span class="mono">${esc(sub)}</span>`:''}${name==='has'?' <span class="plus">+pts</span>':''}</span></label>`;
 q('#acts').innerHTML=ACTS.map(a=>chip('act',a[0],a[1],a[2],['altura','inflam','agentes'].includes(a[0]))).join('');
 q('#has').innerHTML=HAS.map(h=>chip('has',h[0],h[1],'',h[0]==='pcmso')).join('');
 
@@ -737,7 +994,7 @@ function cipa(n,gr){const row=CIPA.find(r=>n<=r[0])||CIPA[CIPA.length-1];return 
 function sesmt(n,gr){const min={1:501,2:501,3:101,4:50}[gr];return n>=min}
 
 function diagnose(){
-  const sec=SECTORS.find(s=>s[0]===q('#sector').value);const gr=sec[2];
+  const sec=SECTORS.find(s=>s[0]===(document.querySelector('input[name=sector]:checked')||{}).value)||SECTORS[0];const gr=sec[2];
   const n=Math.max(1,Math.min(10000,parseInt(q('#emp').value,10)||1));
   const acts=new Set([...document.querySelectorAll('input[name=act]:checked')].map(i=>i.value));
   const has=new Set([...document.querySelectorAll('input[name=has]:checked')].map(i=>i.value));
@@ -758,12 +1015,26 @@ function diagnose(){
   const pct=Math.round(ok/req*100);const pend=req-ok+(has.has('trein')?0:trein.length-1);
   const col=pct>=80?'var(--ok)':pct>=50?'var(--warn)':'var(--bad)';
   const R=48,C=2*Math.PI*R;
+  const LV=[[0,'Nível 1 · Em risco'],[50,'Nível 2 · Em evolução'],[80,'Nível 3 · Quase lá'],[100,'Nível 4 · Exemplar']];
+  const li=LV.reduce((a,l,i)=>pct>=l[0]?i:a,0);const nxt=LV[li+1];
+  const need=nxt?Math.max(1,Math.ceil(nxt[0]*req/100)-ok):0;
+  const pts=ok*150+(has.size*25)+acts.size*10;
+  q('#hudLvl').textContent=LV[li][1];q('#hudLvl').dataset.l=li;
+  countUp(q('#hudPts'),pts,' pts');
+  q('#xpFill').style.width=pct+'%';q('#xpFill').style.background=col;
+  q('#hudNext').textContent=nxt?`Faltam ${need} ${need>1?'itens':'item'} em dia para o ${nxt[1].split(' · ')[0]}`:'Pontuação máxima! Sua empresa está no nível exemplar.';
+  const ph={1:true,2:acts.size>0,3:has.size>0};
+  document.querySelectorAll('#phases li').forEach(l=>l.classList.toggle('done',ph[l.dataset.p]));
+  document.querySelectorAll('#diagForm .step').forEach(st=>st.classList.toggle('done',ph[st.dataset.step]));
+  const BADGES=[['pgr','PGR'],['pcmso','PCMSO'],['ltcat','LTCAT'],['cipa','CIPA'],['trein','Treinos'],['lic','Licença']];
+  const prev=diagnose.prev||0;diagnose.prev=pct;
   q('#result').innerHTML=`
    <span class="res-h">Resultado para ${esc(sec[1].toLowerCase())} · ${n} funcionário${n>1?'s':''}</span>
    <div class="gauge-row">
-     <svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="Conformidade estimada ${pct}%"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="26" fill="var(--fg)">${pct}%</text><text x="60" y="78" text-anchor="middle" font-family="Inter" font-size="10" fill="var(--muted)">conformidade</text></svg>
+     <svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="Conformidade estimada ${pct}%"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="gArc" cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*prev/100} ${C}" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px ${col})"/><text id="gTxt" x="60" y="58" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="26" fill="var(--fg)">${prev}%</text><text x="60" y="78" text-anchor="middle" font-family="Inter" font-size="10" fill="var(--muted)">conformidade</text></svg>
      <div style="display:grid;gap:6px"><b style="font:800 1.2rem/1.25 var(--f-display)">${pct>=80?'Boa base, poucos ajustes':pct>=50?'Atenção a pendências importantes':'Risco alto de autuação'}</b><span class="disclaimer">${pend} pendência${pend===1?'':'s'} entre documentos e treinamentos. Cada item abaixo mostra o que fazer.</span></div>
    </div>
+   <div style="display:grid;gap:10px"><span class="res-h">Conquistas</span><div class="badges">${BADGES.filter(b=>b[0]!=='lic'||env).map(b=>`<span class="medal ${has.has(b[0])?'got':''}" title="${has.has(b[0])?'Conquistado':'Bloqueado'}"><i aria-hidden="true">${has.has(b[0])?'★':'○'}</i>${b[1]}</span>`).join('')}</div></div>
    <div class="kpis">
      <div class="kpi"><small>Grau de risco</small><b>${gr} de 4</b><div class="risk-scale">${[1,2,3,4].map(i=>`<i class="${i<=gr?'on':''} ${gr>=3&&i<=gr?'hi':''}"></i>`).join('')}</div></div>
      <div class="kpi"><small>CIPA</small><b>${c?`${c[0]}+${c[1]}`:'Nomeado'}</b></div>
@@ -777,8 +1048,10 @@ function diagnose(){
      <div class="form-grid"><div class="field"><label for="rn">Nome</label><input id="rn" required></div><div class="field"><label for="re">E-mail ou WhatsApp</label><input id="re" required></div></div>
      <button class="btn btn-brand" style="justify-self:start">Enviar relatório</button>
    </form>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=q('#gArc');if(a)a.setAttribute('stroke-dasharray',`${C*pct/100} ${C}`);countUp(q('#gTxt'),pct,'%',prev)}));
   q('#repForm').addEventListener('submit',e=>{e.preventDefault();if(!q('#rn').value.trim()||!q('#re').value.trim()){q('#rn').focus();return}e.target.outerHTML='<div class="success">Pronto! No site final, o relatório em PDF é enviado na hora e a ROS recebe o lead já qualificado.</div>'});
 }
+function countUp(el,to,suf,from){if(!el)return;const f=from!==undefined?from:(parseInt(el.textContent,10)||0);const t0=performance.now(),d=600;cancelAnimationFrame(el._r);const step=n=>{const k=Math.min(1,(n-t0)/d);el.textContent=Math.round(f+(to-f)*(1-Math.pow(1-k,3)))+suf;if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step)}
 ['change','input'].forEach(ev=>q('#diagForm').addEventListener(ev,diagnose));
 diagnose();
 
@@ -826,6 +1099,16 @@ function leadStep(ans){if(ans!==undefined){lead.data[STEPS[lead.step][0]]=ans;le
   say(`Prontinho, ${esc(d.nome)}! Resumo do pedido:<br><b>${esc(d.empresa)}</b> · ${esc(d.func)} funcionários<br>${esc(d.servico)}`);
   say(`<a href="${WA+encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar para o WhatsApp da ROS →</a><br>Se preferir, o número é <span class="mono">(22) 99600-4340</span>. No site final, o pedido também cai direto no painel de leads.`);
   quick(['Outra dúvida'])}
+
+/* ---------- cookies (LGPD) ---------- */
+const CK='ros-consent-v1';
+const ckGet=()=>{try{return localStorage.getItem(CK)}catch(_){return null}};
+const ckSet=v=>{try{localStorage.setItem(CK,JSON.stringify({v,at:new Date().toISOString()}))}catch(_){}};
+function ckShow(on){q('#cookie').hidden=!on;document.body.classList.toggle('has-cookie',on)}
+q('#ckAll').onclick=()=>{ckSet('all');ckShow(false)};
+q('#ckNec').onclick=()=>{ckSet('necessary');ckShow(false)};
+document.addEventListener('click',e=>{if(e.target.closest('#cookiePrefs,[data-cookie-open]'))ckShow(true)});
+if(!ckGet())ckShow(true);
 
 route();
 </script>
