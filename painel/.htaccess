@@ -1,0 +1,8 @@
+<Files "lib.php">
+  Require all denied
+</Files>
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set X-Frame-Options "DENY"
+</IfModule>
