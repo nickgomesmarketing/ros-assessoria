@@ -12,6 +12,8 @@ function out(bool $ok, int $code = 200, string $msg = ''): void {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(false, 405, 'Método não permitido.');
+if (!same_origin()) out(false, 403, 'Envio não permitido.');
+if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) out(false, 415, 'Formato não suportado.');
 $in = json_decode(file_get_contents('php://input', false, null, 0, 200000) ?: '', true);
 if (!is_array($in)) out(false, 400, 'Dados inválidos.');
 if (!empty($in['site'])) out(true); // campo-armadilha para robôs

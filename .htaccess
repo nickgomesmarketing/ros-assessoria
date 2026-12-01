@@ -1,0 +1,28 @@
+# Segurança do site rosassessoria.com.br (vale para todas as páginas e para o /painel).
+Options -Indexes
+ServerSignature Off
+DirectoryIndex index.html index.php
+
+<IfModule mod_headers.c>
+  # Navegador só usa HTTPS neste domínio por 1 ano (o certificado SSL renova sozinho na Hostinger).
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Só carrega scripts, fontes e imagens do próprio site. Se um dia entrar Google Analytics,
+  # Meta Pixel ou outro serviço, o domínio dele precisa ser liberado aqui (e só depois do aceite de cookies).
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
+
+# Arquivos que nunca devem ser abertos pelo navegador:
+# ocultos (.env, .git, .ftp-deploy-sync-state.json...), backups, compactados, logs, dados e configurações.
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(bak|old|orig|save|swp|tmp|zip|rar|7z|tar|gz|tgz|sql|sqlite|db|log|env|ini|conf|cfg|sh|md|json|jsonl|lock|yml|yaml|map)$">
+  Require all denied
+</FilesMatch>

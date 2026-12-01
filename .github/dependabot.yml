@@ -1,0 +1,7 @@
+# Avisa (com pull request) quando sair atualização das ações usadas na publicação do site.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

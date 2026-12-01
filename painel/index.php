@@ -2,36 +2,45 @@
 /*
  * Painel de leads da ROS Assessoria: rosassessoria.com.br/painel
  * - Primeiro acesso: cria usuário e senha com o código de uso único.
- * - Depois: login, lista de leads, busca, exportar planilha (CSV), apagar lead.
+ * - Depois: login (com verificação em duas etapas opcional), lista de leads, busca,
+ *   exportar planilha (CSV), apagar lead, trocar senha e ver a atividade recente.
  * Esqueceu a senha? Apague o arquivo ros-dados/acesso.json pelo Gerenciador de Arquivos
  * da Hostinger (pasta domains/rosassessoria.com.br) e peça um novo código de primeiro acesso.
  */
 require __DIR__ . '/lib.php';
 
+// Os cabeçalhos de segurança gerais (CSP, HSTS, X-Frame-Options etc.) vêm do .htaccess da raiz.
 header('X-Robots-Tag: noindex, nofollow');
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-session_name('ros_painel');
+@ini_set('session.use_strict_mode', '1');
+@ini_set('session.use_only_cookies', '1');
+session_name($https ? '__Secure-ros_painel' : 'ros_painel');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/painel/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
 session_start();
 
-const IDLE = 8 * 3600;
-if (!empty($_SESSION['u']) && (time() - ($_SESSION['t'] ?? 0)) > IDLE) { $_SESSION = []; session_regenerate_id(true); }
+const IDLE = 2 * 3600;     // sai sozinho após 2 horas sem uso
+const ABSOLUTE = 12 * 3600; // e no máximo 12 horas depois do login
+if (!empty($_SESSION['u']) && ((time() - ($_SESSION['t'] ?? 0)) > IDLE || (time() - ($_SESSION['t0'] ?? 0)) > ABSOLUTE)) { $_SESSION = []; session_regenerate_id(true); }
 if (!empty($_SESSION['u'])) $_SESSION['t'] = time();
+if (!empty($_SESSION['pre']) && time() - ($_SESSION['pre_t'] ?? 0) > 300) unset($_SESSION['pre'], $_SESSION['pre_t']);
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 
 $auth = is_file(auth_file()) ? json_decode((string)file_get_contents(auth_file()), true) : null;
 $msg = ''; $err = '';
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 $act = $_POST['acao'] ?? '';
-$csrfOk = $post && hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''));
+$csrfOk = $post && same_origin() && hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''));
 
 function go(string $q = ''): void { header('Location: ./' . $q, true, 303); exit; }
-function login_as(string $u): void { session_regenerate_id(true); $_SESSION['u'] = $u; $_SESSION['t'] = time(); }
+function login_as(string $u): void {
+  session_regenerate_id(true);
+  unset($_SESSION['pre'], $_SESSION['pre_t']);
+  $_SESSION['u'] = $u; $_SESSION['t'] = $_SESSION['t0'] = time();
+  $_SESSION['csrf'] = bin2hex(random_bytes(16));
+  sec_log('login_ok', $u);
+}
 
 // ---------- primeiro acesso ----------
 if (!$auth) {
@@ -43,39 +52,72 @@ if (!$auth) {
     if (!rate_ok('setup', 8, 900)) $err = 'Muitas tentativas. Espere 15 minutos.';
     elseif (!password_verify($code, SETUP_HASH)) $err = 'Código de primeiro acesso incorreto.';
     elseif ($u === '') $err = 'Escolha um nome de usuário.';
-    elseif (mb_strlen($p) < 10) $err = 'A senha precisa ter pelo menos 10 caracteres.';
+    elseif ($pe = pw_problem($p, $u)) $err = $pe;
     elseif ($p !== $p2) $err = 'As duas senhas não são iguais.';
     else {
-      $ok = file_put_contents(auth_file(), json_encode(['usuario' => $u, 'hash' => password_hash($p, PASSWORD_DEFAULT), 'criado' => date('c')]), LOCK_EX);
-      if ($ok === false) $err = 'Não consegui salvar o acesso no servidor.';
-      else { @chmod(auth_file(), 0600); login_as($u); go('?ok=bemvindo'); }
+      if (!save_auth(['usuario' => $u, 'hash' => pw_hash($p), 'criado' => date('c')])) $err = 'Não consegui salvar o acesso no servidor.';
+      else { sec_log('primeiro_acesso', $u); login_as($u); go('?ok=bemvindo'); }
     }
+    if ($err) sec_log('primeiro_acesso_falha');
   }
   page_auth('setup', $err);
   exit;
 }
 
 // ---------- login / logout ----------
+$lockMsg = 'Muitas tentativas. Espere alguns minutos e tente de novo.';
 if ($post && $act === 'login' && $csrfOk) {
-  $u = clean($_POST['usuario'] ?? '', 60); $p = (string)($_POST['senha'] ?? '');
-  if (!rate_ok('login', 8, 900)) $err = 'Muitas tentativas. Espere 15 minutos.';
-  elseif (hash_equals(mb_strtolower($auth['usuario']), mb_strtolower($u)) && password_verify($p, $auth['hash'])) { login_as($auth['usuario']); go(); }
-  else $err = 'Usuário ou senha incorretos.';
+  $u = clean($_POST['usuario'] ?? '', 60); $p = (string)(substr((string)($_POST['senha'] ?? ''), 0, 512));
+  // por IP: 8 tentativas a cada 15 min; somando todos os IPs: 30 por hora
+  if (!rate_ok('login', 8, 900) || !rate_ok('login_todos', 30, 3600, false)) { $err = $lockMsg; sec_log('login_bloqueado'); }
+  elseif (hash_equals(mb_strtolower($auth['usuario']), mb_strtolower($u)) && password_verify($p, $auth['hash'])) {
+    if (pw_needs_rehash($auth['hash'])) { $auth['hash'] = pw_hash($p); save_auth($auth); }
+    if (!empty($auth['totp'])) { session_regenerate_id(true); $_SESSION['pre'] = $auth['usuario']; $_SESSION['pre_t'] = time(); page_auth('totp', ''); exit; }
+    login_as($auth['usuario']); go();
+  }
+  else { $err = 'Usuário ou senha incorretos.'; sec_log('login_falha', $u); }
 }
-if ($post && $act === 'sair' && $csrfOk) { $_SESSION = []; session_destroy(); go(); }
+if ($post && $act === 'codigo' && $csrfOk && !empty($_SESSION['pre']) && !empty($auth['totp'])) {
+  if (!rate_ok('codigo', 8, 900) || !rate_ok('codigo_todos', 30, 3600, false)) { $err = $lockMsg; sec_log('codigo_bloqueado'); }
+  elseif ($st = totp_check($auth['totp'], (string)($_POST['codigo'] ?? ''), (int)($auth['totp_last'] ?? 0))) {
+    $auth['totp_last'] = $st; save_auth($auth); login_as($auth['usuario']); go();
+  } else { $err = 'Código incorreto. Confira o código mais recente no aplicativo.'; sec_log('codigo_falha'); }
+  if (!empty($_SESSION['pre'])) { page_auth('totp', $err); exit; }
+}
+if ($post && $act === 'sair' && $csrfOk) {
+  sec_log('saiu', $_SESSION['u'] ?? '');
+  $_SESSION = []; setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/painel/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
+  session_destroy(); go();
+}
 if (empty($_SESSION['u'])) { page_auth('login', $err); exit; }
 
 // ---------- ações logado ----------
 if ($post && !$csrfOk) { $err = 'Sessão expirada. Tente de novo.'; }
-elseif ($post && $act === 'apagar') { lead_delete((string)($_POST['id'] ?? '')); go('?ok=apagado'); }
+elseif ($post && $act === 'apagar') { $id = (string)($_POST['id'] ?? ''); lead_delete($id); sec_log('lead_apagado', $id); go('?ok=apagado'); }
 elseif ($post && $act === 'senha') {
   $p0 = (string)($_POST['atual'] ?? ''); $p = (string)($_POST['senha'] ?? ''); $p2 = (string)($_POST['senha2'] ?? '');
-  if (!password_verify($p0, $auth['hash'])) $err = 'Senha atual incorreta.';
-  elseif (mb_strlen($p) < 10) $err = 'A nova senha precisa ter pelo menos 10 caracteres.';
+  if (!rate_ok('senha', 8, 900)) $err = $lockMsg;
+  elseif (!password_verify($p0, $auth['hash'])) { $err = 'Senha atual incorreta.'; sec_log('troca_senha_falha'); }
+  elseif ($pe = pw_problem($p, $auth['usuario'])) $err = $pe;
   elseif ($p !== $p2) $err = 'As duas senhas não são iguais.';
-  else { $auth['hash'] = password_hash($p, PASSWORD_DEFAULT); file_put_contents(auth_file(), json_encode($auth), LOCK_EX); go('?ok=senha'); }
+  else { $auth['hash'] = pw_hash($p); save_auth($auth); sec_log('senha_trocada'); go('?ok=senha'); }
+}
+elseif ($post && $act === 'mfa_ativar') {
+  $sec = (string)($_SESSION['mfa_novo'] ?? '');
+  if (!rate_ok('mfa', 8, 900)) $err = $lockMsg;
+  elseif ($sec === '') $err = 'Comece de novo: abra “Verificação em duas etapas”.';
+  elseif (!password_verify((string)($_POST['atual'] ?? ''), $auth['hash'])) $err = 'Senha atual incorreta.';
+  elseif (!($st = totp_check($sec, (string)($_POST['codigo'] ?? '')))) $err = 'Código incorreto. Confira se o aplicativo leu o QR Code e digite o código que aparece agora.';
+  else { $auth['totp'] = $sec; $auth['totp_last'] = $st; save_auth($auth); unset($_SESSION['mfa_novo']); sec_log('2fa_ativada'); go('?ok=mfa_on'); }
+}
+elseif ($post && $act === 'mfa_desativar') {
+  if (!rate_ok('mfa', 8, 900)) $err = $lockMsg;
+  elseif (!password_verify((string)($_POST['atual'] ?? ''), $auth['hash'])) $err = 'Senha atual incorreta.';
+  elseif (empty($auth['totp']) || !totp_check($auth['totp'], (string)($_POST['codigo'] ?? ''), (int)($auth['totp_last'] ?? 0))) $err = 'Código do aplicativo incorreto.';
+  else { unset($auth['totp'], $auth['totp_last']); save_auth($auth); sec_log('2fa_desativada'); go('?ok=mfa_off'); }
 }
 elseif ($post && $act === 'csv') {
+  sec_log('planilha_exportada');
   header('Content-Type: text/csv; charset=utf-8');
   header('Content-Disposition: attachment; filename="leads-ros-' . date('Y-m-d') . '.csv"');
   $o = fopen('php://output', 'w');
@@ -91,7 +133,15 @@ elseif ($post && $act === 'csv') {
   exit;
 }
 
-$okMsg = ['bemvindo' => 'Acesso criado! Guarde seu usuário e senha.', 'apagado' => 'Lead apagado.', 'senha' => 'Senha alterada.'][$_GET['ok'] ?? ''] ?? '';
+$okMsg = $post ? '' : ['bemvindo' => 'Acesso criado! Guarde seu usuário e senha. Recomendamos ativar a verificação em duas etapas, no fim desta página.', 'apagado' => 'Lead apagado.', 'senha' => 'Senha alterada.',
+  'mfa_on' => 'Verificação em duas etapas ativada. A partir de agora o painel pede o código do aplicativo depois da senha.', 'mfa_off' => 'Verificação em duas etapas desativada.'][$_GET['ok'] ?? ''] ?? '';
+if (empty($auth['totp']) && empty($_SESSION['mfa_novo'])) $_SESSION['mfa_novo'] = b32_encode(random_bytes(20));
+$mfaUri = empty($auth['totp']) ? 'otpauth://totp/' . rawurlencode('ROS Painel:' . $auth['usuario']) . '?secret=' . $_SESSION['mfa_novo'] . '&issuer=' . rawurlencode('ROS Painel') : '';
+$events = sec_log_recent(15);
+$evName = ['login_ok' => 'Entrou no painel', 'login_falha' => 'Senha errada', 'login_bloqueado' => 'Login bloqueado por excesso de tentativas', 'codigo_falha' => 'Código de duas etapas errado',
+  'codigo_bloqueado' => 'Código bloqueado por excesso de tentativas', 'saiu' => 'Saiu do painel', 'primeiro_acesso' => 'Primeiro acesso criado', 'primeiro_acesso_falha' => 'Primeiro acesso recusado',
+  'senha_trocada' => 'Senha trocada', 'troca_senha_falha' => 'Tentativa de troca de senha recusada', 'lead_apagado' => 'Lead apagado', 'planilha_exportada' => 'Planilha exportada',
+  '2fa_ativada' => 'Verificação em duas etapas ativada', '2fa_desativada' => 'Verificação em duas etapas desativada'];
 $all = leads_all();
 $q = clean($_GET['q'] ?? '', 80);
 $tipo = in_array($_GET['tipo'] ?? '', ['diagnostico', 'contato'], true) ? $_GET['tipo'] : '';
@@ -170,7 +220,7 @@ head('Leads');
       <?php endif; ?>
       <?php if (!empty($r['servico'])): ?><p class="pend"><b>Serviço:</b> <?= h($r['servico']) ?></p><?php endif; ?>
       <?php if (!empty($r['mensagem'])): ?><p class="msg"><?= nl2br(h($r['mensagem'])) ?></p><?php endif; ?>
-      <form method="post" class="del" onsubmit="return confirm('Apagar este lead? Não dá para desfazer.')">
+      <form method="post" class="del" data-confirm="Apagar este lead? Não dá para desfazer.">
         <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="id" value="<?= h($r['id']) ?>">
         <button class="linkbtn" name="acao" value="apagar">Apagar lead</button>
       </form>
@@ -183,10 +233,43 @@ head('Leads');
     <form method="post" class="stack">
       <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
       <label>Senha atual<input type="password" name="atual" autocomplete="current-password" required></label>
-      <label>Nova senha (mínimo 10 caracteres)<input type="password" name="senha" autocomplete="new-password" minlength="10" required></label>
-      <label>Repita a nova senha<input type="password" name="senha2" autocomplete="new-password" minlength="10" required></label>
+      <label>Nova senha (mínimo <?= PW_MIN ?> caracteres; uma frase é mais fácil de lembrar)<input type="password" name="senha" autocomplete="new-password" minlength="<?= PW_MIN ?>" maxlength="<?= PW_MAX ?>" required></label>
+      <label>Repita a nova senha<input type="password" name="senha2" autocomplete="new-password" minlength="<?= PW_MIN ?>" maxlength="<?= PW_MAX ?>" required></label>
       <button class="btn sm" name="acao" value="senha">Salvar nova senha</button>
     </form>
+  </details>
+
+  <details class="pw" id="mfa" <?= ($act === 'mfa_ativar' || $act === 'mfa_desativar') && $err ? 'open' : '' ?>>
+    <summary>Verificação em duas etapas: <?= empty($auth['totp']) ? '<b class="off">desligada</b>' : '<b class="on">ligada</b>' ?></summary>
+    <?php if (empty($auth['totp'])): ?>
+    <form method="post" class="stack">
+      <p class="muted">Protege o painel mesmo se alguém descobrir a senha. 1) Instale no celular o Google Authenticator ou o Microsoft Authenticator. 2) No aplicativo, toque em “+” e leia este QR Code. 3) Digite abaixo o código de 6 números que aparecer.</p>
+      <div class="qr" data-qr="<?= h($mfaUri) ?>" aria-label="QR Code para o aplicativo autenticador"></div>
+      <p class="muted">Sem câmera? Digite esta chave no aplicativo: <code><?= h(trim(chunk_split($_SESSION['mfa_novo'], 4, ' '))) ?></code></p>
+      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+      <label>Código de 6 números do aplicativo<input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required></label>
+      <label>Senha atual<input type="password" name="atual" autocomplete="current-password" required></label>
+      <button class="btn sm" name="acao" value="mfa_ativar">Ativar</button>
+    </form>
+    <?php else: ?>
+    <form method="post" class="stack">
+      <p class="muted">Para desligar, confirme a senha e um código do aplicativo. Perdeu o celular? Siga o mesmo caminho de “esqueci a senha”: apague o arquivo de acesso no servidor e crie um novo primeiro acesso.</p>
+      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+      <label>Código de 6 números do aplicativo<input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required></label>
+      <label>Senha atual<input type="password" name="atual" autocomplete="current-password" required></label>
+      <button class="btn ghost sm" name="acao" value="mfa_desativar">Desativar</button>
+    </form>
+    <?php endif; ?>
+  </details>
+
+  <details class="pw">
+    <summary>Atividade recente do painel</summary>
+    <?php if (!$events): ?><p class="muted">Nada registrado ainda.</p><?php else: ?>
+    <p class="muted">Se aparecer um acesso que não foi você, troque a senha e ative a verificação em duas etapas.</p>
+    <table class="log"><thead><tr><th>Quando</th><th>O quê</th><th>IP</th></tr></thead><tbody>
+    <?php foreach ($events as $e): ?><tr><td><?= h(date('d/m/Y H:i', strtotime($e['quando']))) ?></td><td><?= h($evName[$e['evento']] ?? $e['evento']) ?></td><td><?= h($e['ip']) ?></td></tr><?php endforeach; ?>
+    </tbody></table>
+    <?php endif; ?>
   </details>
 </main>
 <?php
@@ -198,16 +281,20 @@ function page_auth(string $mode, string $err): void {
   <main class="auth">
     <form method="post" class="card stack">
       <div class="brand"><span class="mark">ROS</span><span>Painel de leads</span></div>
-      <h1><?= $mode === 'setup' ? 'Primeiro acesso' : 'Entrar' ?></h1>
+      <h1><?= ['setup' => 'Primeiro acesso', 'totp' => 'Verificação em duas etapas'][$mode] ?? 'Entrar' ?></h1>
       <?php if ($mode === 'setup'): ?><p class="muted">Digite o código de primeiro acesso e crie o seu usuário e senha. O código só funciona uma vez.</p><?php endif; ?>
+      <?php if ($mode === 'totp'): ?><p class="muted">Abra o aplicativo autenticador no celular e digite o código de 6 números da ROS Painel.</p><?php endif; ?>
       <?php if ($err): ?><p class="note bad"><?= h($err) ?></p><?php endif; ?>
       <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
       <?php if ($mode === 'setup'): ?>
         <label>Código de primeiro acesso<input name="codigo" autocomplete="off" required placeholder="XXXX-XXXX-XXXX-XXXX"></label>
         <label>Usuário<input name="usuario" autocomplete="username" required value="roberto"></label>
-        <label>Senha (mínimo 10 caracteres)<input type="password" name="senha" autocomplete="new-password" minlength="10" required></label>
-        <label>Repita a senha<input type="password" name="senha2" autocomplete="new-password" minlength="10" required></label>
+        <label>Senha (mínimo <?= PW_MIN ?> caracteres; uma frase com 3 ou 4 palavras é fácil de lembrar)<input type="password" name="senha" autocomplete="new-password" minlength="<?= PW_MIN ?>" maxlength="<?= PW_MAX ?>" required></label>
+        <label>Repita a senha<input type="password" name="senha2" autocomplete="new-password" minlength="<?= PW_MIN ?>" maxlength="<?= PW_MAX ?>" required></label>
         <button class="btn" name="acao" value="setup">Criar acesso</button>
+      <?php elseif ($mode === 'totp'): ?>
+        <label>Código do aplicativo<input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required autofocus></label>
+        <button class="btn" name="acao" value="codigo">Confirmar</button>
       <?php else: ?>
         <label>Usuário<input name="usuario" autocomplete="username" required autofocus></label>
         <label>Senha<input type="password" name="senha" autocomplete="current-password" required></label>
@@ -261,6 +348,11 @@ input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);borde
 .auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:400px;box-shadow:0 24px 50px -30px rgba(6,61,34,.4)}
 .card h1{margin:4px 0 0;font-size:22px}.card .brand{color:var(--brand)}
+.off{color:var(--bad)}.on{color:var(--ok)}.qr svg{width:180px;height:180px;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)}
+code{font:600 14px/1.4 ui-monospace,Menlo,monospace;background:#fff;padding:2px 6px;border-radius:6px;word-break:break-all}
+.log{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;background:var(--surface);border-radius:10px;overflow:hidden}
+.log th,.log td{text-align:left;padding:8px 10px;border-top:1px solid var(--line)}.log th{color:var(--muted);font-weight:600;border-top:0}
+@media(max-width:560px){.log td:last-child,.log th:last-child{display:none}}
 </style></head><body>
 <?php }
-function foot(): void { echo "</body></html>"; }
+function foot(): void { echo '<script src="qrcode.js"></script><script src="painel.js"></script></body></html>'; }
