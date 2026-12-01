@@ -307,6 +307,8 @@ footer a:hover{color:var(--leaf)}
 footer .logo{color:var(--on-brand)!important}
 .legal{border-top:1px solid rgba(255,255,255,.1)}
 .legal .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:16px;font-size:12.5px}
+/* espaço para a Íris (botão fixo no canto) não cobrir o rodapé quando a página chega ao fim */
+.legal .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 /* assistente */
 .bot-fab{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;background:var(--brand);color:var(--on-brand);border:0;border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 14px 30px -10px rgba(0,0,0,.45);cursor:pointer;font:700 14px/1.1 var(--f-display);text-align:left}
@@ -887,7 +889,7 @@ body{margin:0}
     <div><h4>Plataforma EAD</h4><a href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener noreferrer">Todos os cursos</a><a href="https://rosengenharia.nrsst.com/painel/" target="_blank" rel="noopener noreferrer">Área do aluno</a><a href="https://rosengenharia.nrsst.com/validador-certificado/" target="_blank" rel="noopener noreferrer">Validar certificado</a><a href="https://rosengenharia.nrsst.com/plano-pedagogico/" target="_blank" rel="noopener noreferrer">Plano pedagógico</a></div>
     <div><h4>Contato</h4><p>(22) 99600-4340</p><p style="margin-top:6px">Rio das Ostras/RJ</p></div>
   </div>
-  <div class="legal"><div class="wrap"><span>ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65</span><span><a href="#privacidade" style="display:inline">Política de privacidade</a> · <button type="button" class="link-btn" id="cookiePrefs">Preferências de cookies</button> · Site feito por <a href="https://nickgomes.com" target="_blank" rel="noopener" style="display:inline">nickgomes.com</a></span></div></div>
+  <div class="legal"><div class="wrap"><span>ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65 · Site feito por <a href="https://nickgomes.com" target="_blank" rel="noopener" style="display:inline">nickgomes.com</a></span><span><a href="#privacidade" style="display:inline">Política de privacidade</a> · <button type="button" class="link-btn" id="cookiePrefs">Preferências de cookies</button></span></div></div>
 </footer>
 
 <!-- aviso de cookies (LGPD) -->
