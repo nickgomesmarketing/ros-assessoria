@@ -718,7 +718,24 @@ body{margin:0}
         </div>
         <p class="disclaimer">Estimativa orientativa com base na NR 4, NR 5 e nas NRs de cada atividade. O enquadramento final depende do CNAE e de visita técnica.</p>
       </form>
-      <div class="panel result" id="result" aria-live="polite"></div>
+      <div class="panel result">
+        <div id="result" aria-live="polite" style="display:grid;gap:22px;min-width:0"></div>
+        <form id="repForm" novalidate style="display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px">
+          <b style="font-family:var(--f-display)">Baixe o relatório completo em PDF</b>
+          <div class="form-grid">
+            <div class="field"><label for="rn">Seu nome</label><input id="rn" autocomplete="name"></div>
+            <div class="field"><label for="rc">Empresa</label><input id="rc" autocomplete="organization"></div>
+          </div>
+          <p class="disclaimer">O relatório é gerado no seu próprio aparelho. Nada é enviado sem você pedir.</p>
+          <p id="repErr" class="disclaimer" style="color:var(--bad)" hidden></p>
+          <button class="btn btn-brand" type="submit" style="justify-self:start">Baixar relatório em PDF</button>
+          <div id="repOk" hidden style="display:grid;gap:12px">
+            <div class="success">Pronto! O relatório foi baixado no seu aparelho.</div>
+            <span class="disclaimer">Quer ajuda para resolver as pendências? Envie o resultado para a ROS e receba um orçamento.</span>
+            <a class="btn btn-leaf" id="repWa" href="#" target="_blank" rel="noopener" style="justify-self:start">Enviar resultado no WhatsApp</a>
+          </div>
+        </form>
+      </div>
     </div>
   </div></section>
 </div>
@@ -776,8 +793,8 @@ body{margin:0}
         <label class="check full"><input type="checkbox" id="lg"><span>Autorizo a ROS a usar estes dados para responder ao meu contato, conforme a LGPD e a <a href="#privacidade">Política de privacidade</a>.</span></label>
       </div>
       <p id="leadErr" class="disclaimer" style="color:var(--bad)" hidden></p>
-      <button class="btn btn-brand" type="submit" style="justify-self:start">Enviar pedido de orçamento</button>
-      <div class="success" id="leadOk" hidden>Recebemos seu pedido. No site final, ele cai no painel de leads e no WhatsApp da ROS.</div>
+      <button class="btn btn-brand" type="submit" style="justify-self:start">Enviar pedido pelo WhatsApp</button>
+      <div class="success" id="leadOk" hidden>Abrimos o WhatsApp com o seu pedido pronto. É só tocar em enviar. <a id="leadWa" href="#" target="_blank" rel="noopener">Não abriu? Toque aqui.</a></div>
     </form>
     <div style="display:grid;gap:16px">
       <a class="ct-card ct-wa" href="https://api.whatsapp.com/send?phone=5522996004340&text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20ROS." target="_blank" rel="noopener">
@@ -819,8 +836,8 @@ body{margin:0}
       <p>ROS Assessoria em Meio Ambiente e Segurança do Trabalho, CNPJ 70.042.823/0001-65, Rua Alarico Pólito de Menezes, 326, Jardim Campomar, Rio das Ostras/RJ, CEP 28890-392. Contato para assuntos de privacidade: WhatsApp (22) 99600-4340.</p>
       <h2>2. Quais dados coletamos</h2>
       <ul>
-        <li><b>Dados que você informa:</b> nome, empresa, WhatsApp, e-mail e mensagem, quando você preenche o formulário de contato, pede o relatório do Diagnóstico NR ou conversa com a assistente Íris.</li>
-        <li><b>Respostas do Diagnóstico NR:</b> setor, número de funcionários e atividades. O cálculo é feito no seu próprio navegador.</li>
+        <li><b>Dados que você informa:</b> nome, empresa, WhatsApp, e-mail e mensagem, quando você preenche o formulário de contato ou conversa com a assistente Íris.</li>
+        <li><b>Respostas do Diagnóstico NR:</b> setor, número de funcionários e atividades. O cálculo e o relatório em PDF são feitos no seu próprio navegador e não são enviados para nós, a menos que você mande o resultado pelo WhatsApp.</li>
         <li><b>Dados de navegação:</b> informações técnicas como endereço IP, navegador e páginas acessadas, registradas pelo servidor de hospedagem por segurança.</li>
       </ul>
       <h2>3. Para que usamos</h2>
@@ -1071,18 +1088,69 @@ function diagnose(){
    </div>
    <div style="display:grid;gap:10px"><span class="res-h">Documentos e programas</span><ul class="items">${docs.map(d=>{const h=has.has(d.k);return `<li><span class="pill ${h?'ok':(d.crit?'crit':'pend')}">${h?'Em dia':(d.crit?'Crítico':'Pendente')}</span><span>${esc(d.t)}<small>${esc(d.s)}</small></span>${h?'<span></span>':`<a href="#contato" data-svc="${d.k==='lic'?'Meio Ambiente':'Segurança e Saúde do Trabalho'}">Resolver</a>`}</li>`}).join('')}</ul></div>
    <div style="display:grid;gap:10px"><span class="res-h">Treinamentos exigidos</span><ul class="items">${trein.map(t=>`<li><span class="pill ${has.has('trein')?'ok':'pend'}">${has.has('trein')?'Em dia':'Verificar'}</span><span>${esc(t[0])}</span><a href="${courseUrl(t[1])}" target="_blank" rel="noopener">Ver curso</a></li>`).join('')}</ul></div>
-   ${ses?'':'<p class="disclaimer">Sem SESMT próprio obrigatório, a ROS pode atuar como sua assessoria externa de SST.</p>'}
-   <form id="repForm" style="display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px">
-     <b style="font-family:var(--f-display)">Receba o relatório completo em PDF</b>
-     <div class="form-grid"><div class="field"><label for="rn">Nome</label><input id="rn" required></div><div class="field"><label for="re">E-mail ou WhatsApp</label><input id="re" required></div></div>
-     <button class="btn btn-brand" style="justify-self:start">Enviar relatório</button>
-   </form>`;
+   ${ses?'':'<p class="disclaimer">Sem SESMT próprio obrigatório, a ROS pode atuar como sua assessoria externa de SST.</p>'}`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=q('#gArc');if(a)a.setAttribute('stroke-dasharray',`${C*pct/100} ${C}`);countUp(q('#gTxt'),pct,'%',prev)}));
-  q('#repForm').addEventListener('submit',e=>{e.preventDefault();if(!q('#rn').value.trim()||!q('#re').value.trim()){q('#rn').focus();return}e.target.outerHTML='<div class="success">Pronto! No site final, o relatório em PDF é enviado na hora e a ROS recebe o lead já qualificado.</div>'});
+  diagnose.last={sector:sec[1],gr,n,pct,level:LV[li][1],pend,c,ses,acts:ACTS.filter(a=>acts.has(a[0])).map(a=>`${a[1]} (${a[2]})`),docs:docs.map(d=>({t:d.t,s:d.s,st:has.has(d.k)?'Em dia':(d.crit?'Crítico':'Pendente')})),trein:trein.map(t=>t[0]),treinOk:has.has('trein')};
+  q('#repOk').hidden=true;
 }
 function countUp(el,to,suf,from){if(!el)return;const f=from!==undefined?from:(parseInt(el.textContent,10)||0);const t0=performance.now(),d=600;cancelAnimationFrame(el._r);const step=n=>{const k=Math.min(1,(n-t0)/d);el.textContent=Math.round(f+(to-f)*(1-Math.pow(1-k,3)))+suf;if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step)}
 ['change','input'].forEach(ev=>q('#diagForm').addEventListener(ev,diagnose));
 diagnose();
+
+/* ---------- relatório em PDF (gerado no navegador) ---------- */
+function loadPdfLib(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function buildReport(d,nome,emp){
+  await loadPdfLib();
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=18,CW=W-2*M;let y=0;
+  const G=[6,61,34],LEAF=[119,187,51],INK=[30,40,34],MUT=[100,112,104];
+  const stC={'Em dia':[46,140,70],'Crítico':[200,60,50],'Pendente':[205,140,20],'Verificar':[205,140,20]};
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  const foot=()=>{doc.setDrawColor(220);doc.line(M,284,W-M,284);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65 · rosassessoria.com.br · WhatsApp (22) 99600-4340',W/2,289,{align:'center'})};
+  const need=h=>{if(y+h>278){foot();doc.addPage();y=20}};
+  const h2=t=>{need(26);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...G);doc.text(t.toUpperCase(),M,y);doc.setDrawColor(...LEAF);doc.setLineWidth(.6);doc.line(M,y+2,M+CW,y+2);y+=9};
+  const para=(t,sz=10,col=INK,st='normal')=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col);const ls=doc.splitTextToSize(t,CW);need(ls.length*sz*.45);doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col);doc.text(ls,M,y);y+=ls.length*sz*.45+2};
+  const row=(st,t,sub)=>{doc.setFont('helvetica','bold');doc.setFontSize(10);const ls=doc.splitTextToSize(t,CW-32);doc.setFont('helvetica','normal');doc.setFontSize(8.5);const ss=sub?doc.splitTextToSize(sub,CW-32):[];const h=ls.length*4.6+ss.length*3.9+3;need(h);
+    doc.setFillColor(...(stC[st]||MUT));doc.roundedRect(M,y-3.6,26,5.6,2.6,2.6,'F');doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(255);doc.text(st,M+13,y,{align:'center'});
+    doc.setFontSize(10);doc.setTextColor(...INK);doc.text(ls,M+32,y);let yy=y+ls.length*4.6;if(ss.length){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(ss,M+32,yy-.6);yy+=ss.length*3.9}y=yy+3};
+  // capa
+  doc.setFillColor(...G);doc.rect(0,0,W,46,'F');doc.setFillColor(...LEAF);doc.rect(0,46,W,1.6,'F');
+  doc.setTextColor(...LEAF);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('ROS ASSESSORIA · MEIO AMBIENTE E SEGURANÇA DO TRABALHO',M,15);
+  doc.setTextColor(255);doc.setFontSize(20);doc.text('Diagnóstico de Conformidade NR',M,28);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(210,230,215);doc.text(`Relatório gerado em ${hoje}`+(emp?` para ${emp}`:nome?` para ${nome}`:''),M,37);
+  y=60;
+  // placar
+  const col=d.pct>=80?[46,140,70]:d.pct>=50?[205,140,20]:[200,60,50];
+  doc.setFillColor(244,248,243);doc.roundedRect(M,y-6,CW,34,4,4,'F');
+  doc.setTextColor(...col);doc.setFont('helvetica','bold');doc.setFontSize(30);doc.text(d.pct+'%',M+8,y+12);
+  doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.setFont('helvetica','normal');doc.text('conformidade estimada',M+8,y+19);
+  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...INK);doc.text(d.level,M+62,y+4);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...MUT);
+  doc.text(doc.splitTextToSize(`${d.sector} · ${d.n} funcionário${d.n>1?'s':''}`,CW-70),M+62,y+11);
+  doc.text(`${d.pend} pendência${d.pend===1?'':'s'} entre documentos e treinamentos.`,M+62,y+21);
+  y+=38;
+  h2('Enquadramento');
+  [['Grau de risco',`${d.gr} de 4`],['CIPA',d.c?`${d.c[0]} efetivo${d.c[0]>1?'s':''} e ${d.c[1]} suplente${d.c[1]>1?'s':''} por parte`:'Representante nomeado (abaixo do mínimo para CIPA)'],['SESMT próprio',d.ses?'Obrigatório':'Não exigido']].forEach(([k,v])=>{need(7);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(k,M,y);doc.setTextColor(...INK);doc.text(v,M+42,y);y+=6.5});
+  if(d.acts.length){y+=1;para('Atividades informadas: '+d.acts.join(', ')+'.',9.5,MUT)}
+  h2('Documentos e programas');d.docs.forEach(x=>row(x.st,x.t,x.s));
+  h2('Treinamentos exigidos');d.trein.forEach(t=>row(d.treinOk?'Em dia':'Verificar',t));
+  h2('Próximos passos');
+  para('1. Comece pelos itens marcados como Crítico: sem PGR e PCMSO a empresa fica exposta a autuação e a passivo trabalhista.');
+  para('2. Confira a validade dos treinamentos de cada função e programe as reciclagens.');
+  para(d.ses?'3. Sua empresa precisa de SESMT próprio. A ROS pode apoiar na estruturação e na gestão.':'3. Sem SESMT próprio obrigatório, a ROS pode atuar como sua assessoria externa de SST.');
+  need(30);y+=4;doc.setFillColor(...G);doc.roundedRect(M,y,CW,24,4,4,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Quer ajuda para resolver as pendências?',M+7,y+9);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...LEAF);doc.text('Fale com Roberto Santos · WhatsApp (22) 99600-4340 · rosassessoria.com.br',M+7,y+17);y+=30;
+  para('Estimativa orientativa com base na NR 4, NR 5 e nas NRs de cada atividade. O enquadramento final depende do CNAE e de visita técnica.',8,MUT);
+  foot();
+  doc.save('Diagnostico-NR-ROS'+(emp?'-'+emp.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,''):'')+'.pdf');
+}
+q('#repForm').addEventListener('submit',async e=>{e.preventDefault();const d=diagnose.last;const btn=e.submitter||e.target.querySelector('button[type=submit]');const err=q('#repErr');
+  const nome=q('#rn').value.trim(),emp=q('#rc').value.trim();err.hidden=true;btn.disabled=true;const lbl=btn.textContent;btn.textContent='Gerando…';
+  try{await buildReport(d,nome,emp);
+    const txt=`Olá, ${nome?'sou '+nome+(emp?' da empresa '+emp:'')+'. ':''}Fiz o Diagnóstico NR no site da ROS.\n• ${d.sector}, ${d.n} funcionários (grau de risco ${d.gr})\n• Resultado: ${d.pct}% de conformidade (${d.level})\n• Pendências: ${d.docs.filter(x=>x.st!=='Em dia').map(x=>x.t.split(':')[0]).join(', ')||'nenhum documento'}${d.treinOk?'':', treinamentos a verificar'}\nGostaria de um orçamento para resolver.`;
+    q('#repWa').href=WA+encodeURIComponent(txt);q('#repOk').hidden=false;
+  }catch(_){err.textContent='Não conseguimos gerar o PDF agora. Atualize a página e tente de novo.';err.hidden=false}
+  btn.disabled=false;btn.textContent=lbl});
 
 /* ---------- ZQL ---------- */
 function zql(){const v=['#z1','#z2','#z3','#z4'].map(s=>parseFloat(q(s).value)||0);const t=v.reduce((a,b)=>a+b,0);const free=parseFloat(q('#z5').value)||0;q('#zqlOut').textContent=t.toFixed(2).replace('.',',')+' m';const p=q('#zqlPill');if(free>=t){p.className='pill ok';p.textContent=`Altura livre de ${free.toFixed(1).replace('.',',')} m é suficiente`}else{p.className='pill crit';p.textContent=`Faltam ${(t-free).toFixed(2).replace('.',',')} m: reavaliar a atividade`}}
@@ -1093,7 +1161,9 @@ q('#leadForm').addEventListener('submit',e=>{e.preventDefault();const err=q('#le
   if(!q('#ln').value.trim()){err.textContent='Informe seu nome.';err.hidden=false;q('#ln').focus();return}
   if(!q('#lw').value.trim()&&!q('#le').value.trim()){err.textContent='Informe um WhatsApp ou e-mail para retornarmos.';err.hidden=false;q('#lw').focus();return}
   if(!q('#lg').checked){err.textContent='Marque a autorização de uso dos dados para enviar.';err.hidden=false;return}
-  err.hidden=true;q('#leadOk').hidden=false;e.target.querySelector('button[type=submit]').hidden=true;});
+  err.hidden=true;const v=id=>q(id).value.trim();
+  const txt=`Olá, sou ${v('#ln')}${v('#lc')?' da empresa '+v('#lc'):''}. Vim pelo site da ROS e quero um orçamento.\n• Serviço: ${v('#ls')}${v('#lm')?'\n• Mensagem: '+v('#lm'):''}${v('#lw')?'\n• WhatsApp: '+v('#lw'):''}${v('#le')?'\n• E-mail: '+v('#le'):''}`;
+  const u=WA+encodeURIComponent(txt);q('#leadWa').href=u;window.open(u,'_blank','noopener');q('#leadOk').hidden=false;});
 
 /* ---------- assistente Íris ---------- */
 const bot=q('#bot'),msgs=q('#msgs');let started=false;let lead=null;
@@ -1142,7 +1212,7 @@ function leadStep(ans){if(ans!==undefined){lead.data[STEPS[lead.step][0]]=ans;le
   const d=lead.data;lead=null;
   const txt=`Olá, sou ${d.nome} da empresa ${d.empresa} (${d.func} funcionários). Preciso de: ${d.servico}. Vim pelo site.`;
   say(`Prontinho, ${esc(d.nome)}! Resumo do pedido:<br><b>${esc(d.empresa)}</b> · ${esc(d.func)} funcionários<br>${esc(d.servico)}`);
-  say(`<a href="${WA+encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar para o WhatsApp da ROS →</a><br>Se preferir, o número é <span class="mono">(22) 99600-4340</span>. No site final, o pedido também cai direto no painel de leads.`);
+  say(`<a href="${WA+encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar para o WhatsApp da ROS →</a><br>Se preferir, o número é <span class="mono">(22) 99600-4340</span>.`);
   quick(['Outra dúvida'])}
 
 /* ---------- cookies (LGPD) ---------- */
