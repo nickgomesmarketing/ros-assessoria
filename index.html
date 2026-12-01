@@ -723,10 +723,13 @@ body{margin:0}
         <form id="repForm" novalidate style="display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px">
           <b style="font-family:var(--f-display)">Baixe o relatório completo em PDF</b>
           <div class="form-grid">
-            <div class="field"><label for="rn">Seu nome</label><input id="rn" autocomplete="name"></div>
-            <div class="field"><label for="rc">Empresa</label><input id="rc" autocomplete="organization"></div>
+            <div class="field"><label for="rn">Seu nome</label><input id="rn" required autocomplete="name"></div>
+            <div class="field"><label for="rc">Empresa <span class="disclaimer">(opcional)</span></label><input id="rc" autocomplete="organization"></div>
+            <div class="field"><label for="re">E-mail</label><input id="re" type="email" required autocomplete="email"></div>
+            <div class="field"><label for="rw">WhatsApp</label><input id="rw" required inputmode="tel" placeholder="(22) 9 0000-0000" autocomplete="tel"></div>
+            <input type="text" id="rhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+            <label class="check full"><input type="checkbox" id="rg"><span>Autorizo a ROS a guardar estes dados e entrar em contato sobre o diagnóstico, conforme a LGPD e a <a href="#privacidade">Política de privacidade</a>.</span></label>
           </div>
-          <p class="disclaimer">O relatório é gerado no seu próprio aparelho. Nada é enviado sem você pedir.</p>
           <p id="repErr" class="disclaimer" style="color:var(--bad)" hidden></p>
           <button class="btn btn-brand" type="submit" style="justify-self:start">Baixar relatório em PDF</button>
           <div id="repOk" hidden style="display:grid;gap:12px">
@@ -794,6 +797,7 @@ body{margin:0}
       </div>
       <p id="leadErr" class="disclaimer" style="color:var(--bad)" hidden></p>
       <button class="btn btn-brand" type="submit" style="justify-self:start">Enviar pedido pelo WhatsApp</button>
+      <input type="text" id="lhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <div class="success" id="leadOk" hidden>Abrimos o WhatsApp com o seu pedido pronto. É só tocar em enviar. <a id="leadWa" href="#" target="_blank" rel="noopener">Não abriu? Toque aqui.</a></div>
     </form>
     <div style="display:grid;gap:16px">
@@ -836,8 +840,8 @@ body{margin:0}
       <p>ROS Assessoria em Meio Ambiente e Segurança do Trabalho, CNPJ 70.042.823/0001-65, Rua Alarico Pólito de Menezes, 326, Jardim Campomar, Rio das Ostras/RJ, CEP 28890-392. Contato para assuntos de privacidade: WhatsApp (22) 99600-4340.</p>
       <h2>2. Quais dados coletamos</h2>
       <ul>
-        <li><b>Dados que você informa:</b> nome, empresa, WhatsApp, e-mail e mensagem, quando você preenche o formulário de contato ou conversa com a assistente Íris.</li>
-        <li><b>Respostas do Diagnóstico NR:</b> setor, número de funcionários e atividades. O cálculo e o relatório em PDF são feitos no seu próprio navegador e não são enviados para nós, a menos que você mande o resultado pelo WhatsApp.</li>
+        <li><b>Dados que você informa:</b> nome, empresa, WhatsApp, e-mail e mensagem, quando você preenche o formulário de contato, pede o relatório do Diagnóstico NR ou conversa com a assistente Íris.</li>
+        <li><b>Respostas do Diagnóstico NR:</b> setor, número de funcionários e atividades. O cálculo e o PDF são feitos no seu navegador. Quando você pede o relatório, guardamos o resultado junto com seus dados de contato para podermos ajudar com as pendências.</li>
         <li><b>Dados de navegação:</b> informações técnicas como endereço IP, navegador e páginas acessadas, registradas pelo servidor de hospedagem por segurança.</li>
       </ul>
       <h2>3. Para que usamos</h2>
@@ -846,7 +850,7 @@ body{margin:0}
         <li>Manter o site seguro e funcionando (base legal: legítimo interesse).</li>
         <li>Cumprir obrigações legais e regulatórias, quando aplicável.</li>
       </ul>
-      <p>Não vendemos nem alugamos seus dados.</p>
+      <p>Os dados ficam guardados no servidor do site, com acesso restrito à ROS por usuário e senha. Não vendemos nem alugamos seus dados.</p>
       <h2>4. Cookies e armazenamento local</h2>
       <ul>
         <li><b>Necessários:</b> guardam a sua escolha sobre cookies neste aviso. Não podem ser desativados.</li>
@@ -1144,9 +1148,21 @@ async function buildReport(d,nome,emp){
   foot();
   doc.save('Diagnostico-NR-ROS'+(emp?'-'+emp.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,''):'')+'.pdf');
 }
-q('#repForm').addEventListener('submit',async e=>{e.preventDefault();const d=diagnose.last;const btn=e.submitter||e.target.querySelector('button[type=submit]');const err=q('#repErr');
-  const nome=q('#rn').value.trim(),emp=q('#rc').value.trim();err.hidden=true;btn.disabled=true;const lbl=btn.textContent;btn.textContent='Gerando…';
-  try{await buildReport(d,nome,emp);
+function sendLead(data){return fetch('api/lead.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true}).then(r=>r.json().catch(()=>({ok:false})).then(j=>{if(!j.ok&&r.status===400)throw new Error(j.msg||'Confira os dados.');return j}))}
+q('#repForm').addEventListener('submit',async e=>{e.preventDefault();const d=diagnose.last;const btn=e.target.querySelector('button[type=submit]');const err=q('#repErr');
+  const nome=q('#rn').value.trim(),emp=q('#rc').value.trim(),mail=q('#re').value.trim(),wpp=q('#rw').value.trim();
+  const fail=(m,el)=>{err.textContent=m;err.hidden=false;if(el)el.focus()};
+  if(!nome)return fail('Informe seu nome.',q('#rn'));
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return fail('Informe um e-mail válido.',q('#re'));
+  if(wpp.replace(/\D/g,'').length<10)return fail('Informe o WhatsApp com DDD.',q('#rw'));
+  if(!q('#rg').checked)return fail('Marque a autorização de uso dos dados para baixar o relatório.');
+  err.hidden=true;btn.disabled=true;const lbl=btn.textContent;btn.textContent='Gerando…';
+  try{
+    try{await sendLead({tipo:'diagnostico',nome,empresa:emp,email:mail,whatsapp:wpp,consent:true,site:q('#rhp').value,
+      diag:{setor:d.sector,func:d.n,grau:d.gr,pct:d.pct,nivel:d.level,cipa:d.c?`${d.c[0]} efetivos + ${d.c[1]} suplentes`:'Representante nomeado',sesmt:d.ses?'Obrigatório':'Não exigido',
+        pend:d.docs.filter(x=>x.st!=='Em dia').map(x=>x.t).concat(d.treinOk?[]:['Treinamentos a verificar']),ativ:d.acts}})}
+    catch(x){if(x instanceof Error&&x.message&&!/fetch|network/i.test(x.message)){fail(x.message);btn.disabled=false;btn.textContent=lbl;return}}
+    await buildReport(d,nome,emp);
     const txt=`Olá, ${nome?'sou '+nome+(emp?' da empresa '+emp:'')+'. ':''}Fiz o Diagnóstico NR no site da ROS.\n• ${d.sector}, ${d.n} funcionários (grau de risco ${d.gr})\n• Resultado: ${d.pct}% de conformidade (${d.level})\n• Pendências: ${d.docs.filter(x=>x.st!=='Em dia').map(x=>x.t.split(':')[0]).join(', ')||'nenhum documento'}${d.treinOk?'':', treinamentos a verificar'}\nGostaria de um orçamento para resolver.`;
     q('#repWa').href=WA+encodeURIComponent(txt);q('#repOk').hidden=false;
   }catch(_){err.textContent='Não conseguimos gerar o PDF agora. Atualize a página e tente de novo.';err.hidden=false}
@@ -1163,7 +1179,8 @@ q('#leadForm').addEventListener('submit',e=>{e.preventDefault();const err=q('#le
   if(!q('#lg').checked){err.textContent='Marque a autorização de uso dos dados para enviar.';err.hidden=false;return}
   err.hidden=true;const v=id=>q(id).value.trim();
   const txt=`Olá, sou ${v('#ln')}${v('#lc')?' da empresa '+v('#lc'):''}. Vim pelo site da ROS e quero um orçamento.\n• Serviço: ${v('#ls')}${v('#lm')?'\n• Mensagem: '+v('#lm'):''}${v('#lw')?'\n• WhatsApp: '+v('#lw'):''}${v('#le')?'\n• E-mail: '+v('#le'):''}`;
-  const u=WA+encodeURIComponent(txt);q('#leadWa').href=u;window.open(u,'_blank','noopener');q('#leadOk').hidden=false;});
+  const u=WA+encodeURIComponent(txt);q('#leadWa').href=u;window.open(u,'_blank','noopener');q('#leadOk').hidden=false;
+  sendLead({tipo:'contato',nome:v('#ln'),empresa:v('#lc'),whatsapp:v('#lw'),email:v('#le'),servico:v('#ls'),mensagem:v('#lm'),consent:true,site:q('#lhp').value}).catch(()=>{});});
 
 /* ---------- assistente Íris ---------- */
 const bot=q('#bot'),msgs=q('#msgs');let started=false;let lead=null;
