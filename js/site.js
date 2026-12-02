@@ -18,7 +18,8 @@ const SERVICES=[
    ['PGR e inventário de riscos','Programa de Gerenciamento de Riscos conforme NR 1, incluindo riscos psicossociais'],
    ['PCMSO','Programa de Controle Médico de Saúde Ocupacional (NR 7)'],
    ['LTCAT, LIP e laudos técnicos','Insalubridade, periculosidade e condições ambientais de trabalho'],
-   ['AET e ergonomia','Análise Ergonômica do Trabalho (NR 17)']]},
+   ['AET e ergonomia','Análise Ergonômica do Trabalho (NR 17)'],
+   ['LID','Para empresas que operam com equipamentos radiológicos']]},
  {id:'amb',icon:'leaf',title:'Meio Ambiente',items:[
    ['Consultoria ambiental','Diagnóstico, gestão de resíduos e programas ambientais'],
    ['Licenciamento ambiental','Enquadramento, estudos e acompanhamento junto ao órgão ambiental'],
@@ -301,7 +302,7 @@ function reply(raw){const t=norm(raw);
   if(/curso|treinamento|certificad|reciclag/.test(t)){say('Qual norma ou tema você procura? Por exemplo: NR 10, NR 33, NR 35, CIPA. Você também pode navegar pelas <a href="#servicos">categorias de cursos</a>.');return quick(['NR 10','NR 35','NR 33','NR 5 (CIPA)'])}
   if(/cipa|nr\s*5/.test(t)){say('Depende do grau de risco do seu setor e do número de funcionários. Abaixo do mínimo, a empresa nomeia 1 representante treinado. O jeito mais rápido de saber é o <a href="#diagnostico">Diagnóstico NR</a>: leva 2 minutos e já mostra o dimensionamento.');return quick(['Abrir diagnóstico','Quero um orçamento'])}
   if(/diagnost/.test(t)){location.hash='#diagnostico';say('Abri o Diagnóstico NR para você. É só preencher setor, funcionários e atividades.');return}
-  if(/servic|fazem|faz o que|consultor/.test(t)){say('Atuamos em quatro frentes:<br>• <b>Segurança do Trabalho</b>: PGR, PCMSO, LTCAT, laudos, AET e gestão de SST<br>• <b>Meio Ambiente</b>: consultoria, licenciamento e regularização<br>• <b>Treinamentos</b>: in company e cursos EAD<br>• <b>Perícia judicial</b> e assistência técnica');return quick(['O que é PGR?','Licenciamento ambiental','Quero um orçamento'])}
+  if(/servic|fazem|faz o que|consultor/.test(t)){say('Atuamos em quatro frentes:<br>• <b>Segurança do Trabalho</b>: PGR, PCMSO, LTCAT, LID, laudos, AET e gestão de SST<br>• <b>Meio Ambiente</b>: consultoria, licenciamento e regularização<br>• <b>Treinamentos</b>: in company e cursos EAD<br>• <b>Perícia judicial</b> e assistência técnica');return quick(['O que é PGR?','Licenciamento ambiental','Quero um orçamento'])}
   if(/pgr|gerenciamento de riscos/.test(t)){say('O <b>PGR</b> é o Programa de Gerenciamento de Riscos da NR 1: inventário dos riscos de cada função e o plano de ação para controlá-los. Quase toda empresa com empregados precisa ter. Nós elaboramos, implantamos e mantemos atualizado.');return quick(['Quero um orçamento','Outra dúvida'])}
   if(/licen|ambient|residu|efluente/.test(t)){say('Fazemos o enquadramento da atividade, os estudos exigidos e o acompanhamento até a emissão da licença, além da gestão de condicionantes depois. Me conta o ramo da empresa que eu já encaminho para o Roberto.');return quick(['Quero um orçamento'])}
   if(/peric|judicial|processo|advogad/.test(t)){say('O Roberto atua como <b>perito judicial e assistente técnico</b> em insalubridade, periculosidade e acidentes de trabalho. Quer que eu encaminhe seu caso?');return quick(['Quero um orçamento'])}
