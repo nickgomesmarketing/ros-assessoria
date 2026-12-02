@@ -50,7 +50,7 @@ const TIMELINE=[
  ['Anos 2000','Primeiros canteiros','Início na segurança do trabalho em projetos de construção civil e industriais.'],
  ['2000s a 2020s','Óleo e gás em Macaé','Projetos onshore e offshore em cerca de dez empresas da cadeia de óleo e gás, entre elas a UTC.'],
  ['2021 a 2025','Formação superior','Graduação pela Universidade Cruzeiro do Sul, somando teoria a duas décadas de prática.'],
- ['2024 a 2025','Campanha da P-54','HSE na manutenção da plataforma: mais de um ano sem acidente com afastamento.'],
+ ['2024 a 2025','Campanhas offshore','Campanhas de plataformas fixas, semissubmersíveis e floatel.'],
  ['2026','ROS Assessoria','Perito judicial e assistente técnico, e a experiência de campo a serviço das empresas da região.']
 ];
 
