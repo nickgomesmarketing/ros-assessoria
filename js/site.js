@@ -1,6 +1,6 @@
 /* Scripts do site da ROS Assessoria (fora do HTML para permitir a Content-Security-Policy sem 'unsafe-inline'). */
 const PLAT='https://rosengenharia.nrsst.com';
-const WA='https://api.whatsapp.com/send?phone=5522996004340&text=';
+const WA='https://api.whatsapp.com/send?phone=5522988499578&text=';
 const q=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const courseUrl=t=>PLAT+'/?course_title='+encodeURIComponent(t);
@@ -197,7 +197,7 @@ async function buildReport(d,nome,emp){
   const G=[6,61,34],LEAF=[119,187,51],INK=[30,40,34],MUT=[100,112,104];
   const stC={'Em dia':[46,140,70],'Crítico':[200,60,50],'Pendente':[205,140,20],'Verificar':[205,140,20]};
   const hoje=new Date().toLocaleDateString('pt-BR');
-  const foot=()=>{doc.setDrawColor(220);doc.line(M,284,W-M,284);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65 · rosassessoria.com.br · WhatsApp (22) 99600-4340',W/2,289,{align:'center'})};
+  const foot=()=>{doc.setDrawColor(220);doc.line(M,284,W-M,284);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('ROS Assessoria em Meio Ambiente e Segurança do Trabalho · CNPJ 70.042.823/0001-65 · WhatsApp (22) 9 8849-9578 / (22) 9 9800-4548',W/2,289,{align:'center'})};
   const need=h=>{if(y+h>278){foot();doc.addPage();y=20}};
   const h2=t=>{need(26);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...G);doc.text(t.toUpperCase(),M,y);doc.setDrawColor(...LEAF);doc.setLineWidth(.6);doc.line(M,y+2,M+CW,y+2);y+=9};
   const para=(t,sz=10,col=INK,st='normal')=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col);const ls=doc.splitTextToSize(t,CW);need(ls.length*sz*.45);doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col);doc.text(ls,M,y);y+=ls.length*sz*.45+2};
@@ -230,7 +230,7 @@ async function buildReport(d,nome,emp){
   para('2. Confira a validade dos treinamentos de cada função e programe as reciclagens.');
   para(d.ses?'3. Sua empresa precisa de SESMT próprio. A ROS pode apoiar na estruturação e na gestão.':'3. Sem SESMT próprio obrigatório, a ROS pode atuar como sua assessoria externa de SST.');
   need(30);y+=4;doc.setFillColor(...G);doc.roundedRect(M,y,CW,24,4,4,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Quer ajuda para resolver as pendências?',M+7,y+9);
-  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...LEAF);doc.text('Fale com Roberto Santos · WhatsApp (22) 99600-4340 · rosassessoria.com.br',M+7,y+17);y+=30;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...LEAF);doc.text('Fale com Roberto Santos · WhatsApp (22) 9 8849-9578 / (22) 9 9800-4548 · rosassessoria.com.br',M+7,y+17);y+=30;
   para('Estimativa orientativa com base na NR 4, NR 5 e nas NRs de cada atividade. O enquadramento final depende do CNAE e de visita técnica.',8,MUT);
   foot();
   doc.save('Diagnostico-NR-ROS'+(emp?'-'+emp.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,''):'')+'.pdf');
@@ -316,7 +316,7 @@ function leadStep(ans){if(ans!==undefined){lead.data[STEPS[lead.step][0]]=ans;le
   const d=lead.data;lead=null;
   const txt=`Olá, sou ${d.nome} da empresa ${d.empresa} (${d.func} funcionários). Preciso de: ${d.servico}. Vim pelo site.`;
   say(`Prontinho, ${esc(d.nome)}! Resumo do pedido:<br><b>${esc(d.empresa)}</b> · ${esc(d.func)} funcionários<br>${esc(d.servico)}`);
-  say(`<a href="${WA+encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer">Enviar para o WhatsApp da ROS →</a><br>Se preferir, o número é <span class="mono">(22) 99600-4340</span>.`);
+  say(`<a href="${WA+encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer">Enviar para o WhatsApp da ROS →</a><br>Se preferir, o número é <span class="mono">(22) 9 8849-9578</span> ou <span class="mono">(22) 9 9800-4548</span>.`);
   quick(['Outra dúvida'])}
 
 /* ---------- cookies (LGPD) ---------- */
