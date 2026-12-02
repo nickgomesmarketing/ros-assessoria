@@ -149,6 +149,12 @@ section.alt .svc-group{background:var(--bg)}
 .svc-list li::before{content:"";width:7px;height:7px;margin-top:9px;border-radius:2px;background:var(--leaf);transform:rotate(45deg)}
 .svc-list b{font-weight:600}
 .svc-list small{display:block;color:var(--muted);font-size:14px}
+.areas{margin-top:28px;display:grid;gap:12px}
+.area-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.area-list li{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:15px}
+.areas>p:last-child{color:var(--muted)}
+.article ul.formacao{margin:0 0 14px;padding-left:20px}
+.article ul.formacao li{margin-bottom:6px}
 .tag{display:inline-block;font:600 11.5px/1 var(--f-mono);padding:5px 8px;border-radius:6px;background:var(--surface-2);color:var(--leaf-ink);letter-spacing:.03em}
 
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -528,7 +534,7 @@ body{margin:0}
   <div class="socials" aria-label="Redes sociais">
     <a class="soc" href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2.3 9h3.4v12H2.3V9Zm6 0h3.3v1.7h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.4V21h-3.4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H8.3V9Z"/></svg></a>
     <a class="soc" href="#contato" aria-label="Instagram (a confirmar)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-    <a class="soc" href="#contato" aria-label="Facebook (a confirmar)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></a>
+    <a class="soc" href="https://www.facebook.com/rosassessoria/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></a>
   </div>
 </div></div>
 
@@ -580,18 +586,25 @@ body{margin:0}
   <section class="block alt"><div class="wrap">
     <div class="sec-head"><p class="eyebrow">O que fazemos</p><h2>Do laudo ao licenciamento, num só parceiro</h2><p class="lead">Atendemos empresas que precisam cumprir as NRs e a legislação ambiental sem parar a operação.</p></div>
     <div class="svc-groups" id="homeSvc"></div>
+    <div class="areas">
+      <p class="eyebrow">Áreas de atuação</p>
+      <ul class="area-list">
+        <li>Óleo e gás</li><li>Indústria</li><li>Comércio</li><li>Hospitais</li><li>Consultórios</li><li>Administradoras de condomínios</li><li>Empresas de obras</li>
+      </ul>
+      <p>E todos os segmentos que precisem de laudos técnicos.</p>
+    </div>
     <div class="btn-row" style="margin-top:28px"><a class="btn btn-brand btn-lg" href="#servicos">Ver serviços e cursos</a><a class="btn btn-leaf btn-lg btn-glow" href="https://rosengenharia.nrsst.com/" target="_blank" rel="noopener noreferrer">Ver cursos na plataforma →</a></div>
   </div></section>
 
   <section class="block"><div class="wrap"><div class="feature split">
     <div class="portrait">
-      <img class="ph" src="img/roberto.jpg" alt="Roberto Santos com macacão laranja e capacete verde no convés de uma plataforma offshore" width="900" height="1125">
+      <img class="ph" src="img/roberto.jpg" alt="Roberto Santos com macacão laranja e capacete branco da ROS no convés de uma plataforma offshore" width="900" height="1125">
       <p class="cap"><b>Roberto Santos</b>Fundador da ROS Assessoria</p>
     </div>
     <div style="display:grid;gap:18px">
       <p class="eyebrow">Quem conduz o seu projeto</p>
       <h2 style="font-size:clamp(1.6rem,3vw,2.3rem)">Experiência de plataforma, linguagem de quem resolve</h2>
-      <p class="lead">Roberto Santos passou mais de duas décadas em projetos onshore, offshore e de construção civil na região de Macaé, incluindo HSE em campanha de manutenção de plataforma. Hoje leva essa prática para empresas de todos os portes, e também atua como perito judicial e assistente técnico.</p>
+      <p class="lead">Roberto Santos passou mais de duas décadas em projetos onshore, offshore e de construção civil na região de Macaé, incluindo HSE em campanha de manutenção de plataforma. Engenheiro ambiental, pós-graduado em Engenharia de Segurança do Trabalho e auditor interno ISO 9001, 14001 e 45001, hoje leva essa prática para empresas de todos os portes, e também atua como perito judicial e assistente técnico.</p>
       <ul class="feat-facts"><li><b>24</b><span>anos de campo</span></li><li><b>~10</b><span>empresas de óleo e gás</span></li><li><b>P-54</b><span>HSE offshore</span></li></ul>
       <div><a class="btn btn-leaf" href="#quem-sou-eu">Conhecer a trajetória</a></div>
     </div>
@@ -623,7 +636,7 @@ body{margin:0}
   </div></div>
   <section class="block"><div class="wrap split" style="align-items:start">
     <div class="portrait">
-      <img class="ph" src="img/roberto.jpg" alt="Roberto Santos com macacão laranja e capacete verde no convés de uma plataforma offshore" width="900" height="1125">
+      <img class="ph" src="img/roberto.jpg" alt="Roberto Santos com macacão laranja e capacete branco da ROS no convés de uma plataforma offshore" width="900" height="1125">
       <p class="cap"><b>Roberto Santos</b>Fundador da ROS Assessoria · Rio das Ostras/RJ</p>
     </div>
     <div class="article" style="display:grid;gap:4px">
@@ -631,6 +644,18 @@ body{margin:0}
       <p>Trabalhei como profissional de HSE em campanhas de manutenção de plataforma, onde a rotina é planejar cada frente de serviço para que todo mundo volte para casa. Na campanha da P-54, nossa equipe passou mais de um ano sem acidente com afastamento.</p>
       <p>Fundei a ROS Assessoria para levar essa prática às empresas da região, de qualquer porte: com documentação que funciona no dia a dia, treinamento que muda comportamento e cuidado com o meio ambiente.</p>
       <p>Também atuo como <b>perito judicial e assistente técnico</b> em questões de segurança e saúde do trabalho.</p>
+      <h2>Formação</h2>
+      <ul class="formacao">
+        <li>Graduado em Engenharia Ambiental</li>
+        <li>Pós-graduado em Engenharia de Segurança do Trabalho</li>
+        <li>Pós-graduado em Gestão da Qualidade</li>
+        <li>Pós-graduado em Compliance e Gestão de Risco</li>
+        <li>Pós-graduado em Licenciamento Ambiental</li>
+        <li>Técnico em Segurança do Trabalho</li>
+        <li>Tecnólogo em Segurança do Trabalho</li>
+        <li>Auditor Interno ISO 9001, 14001 e 45001</li>
+        <li>Perito Judicial</li>
+      </ul>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
         <a class="btn btn-brand" href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener noreferrer">Ver perfil no LinkedIn</a>
         <a class="btn btn-ghost" href="#contato">Falar comigo</a>
@@ -822,7 +847,7 @@ body{margin:0}
         <div class="ct-soc-grid">
           <a href="https://www.linkedin.com/in/robertosantostst" target="_blank" rel="noopener noreferrer"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2.3 9h3.4v12H2.3V9Zm6 0h3.3v1.7h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.4V21h-3.4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H8.3V9Z"/></svg></span><span><b>LinkedIn</b><small>/in/robertosantostst</small></span></a>
           <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><b>Instagram</b><small>@rosassessoria · a confirmar</small></span></a>
-          <a href="#contato"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></span><span><b>Facebook</b><small>/rosassessoria · a confirmar</small></span></a>
+          <a href="https://www.facebook.com/rosassessoria/" target="_blank" rel="noopener noreferrer"><span class="soc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg></span><span><b>Facebook</b><small>/rosassessoria</small></span></a>
         </div>
       </div>
       <div class="panel info-list">
